@@ -1,0 +1,8 @@
+{
+  "scopeName": "source.arkskin",
+  "name": "ARK skin",
+  "patterns": [
+    { "name": "comment.line.arkskin", "match": "^\\s*(;|//).*$" },
+    { "include": "source.css" }
+  ]
+}

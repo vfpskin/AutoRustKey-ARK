@@ -1,0 +1,33 @@
+; Native AHK v2 object-style GUI: g := Gui(), g.Add(), ctrl.OnEvent(), g.Wait().
+
+g := Gui("", "AutoRustKey OO GUI")
+g.Add("Text", "x24 y20 w420 h34", "GUI orientada a objetos")
+name := g.Add("Edit", "x24 y70 w300 h38 vName", "mundo")
+hello := g.Add("Button", "x24 y126 w150 h40", "Saludar")
+btnSend := g.Add("Button", "x190 y126 w150 h40", "Enviar")
+lbl := g.Add("Text", "x24 y190 w420 h40", "Escribe un nombre y pulsa Saludar")
+
+hello.OnEvent("Click", OnSaludar)
+btnSend.OnEvent("Click", OnEnviar)
+g.OnEvent("Close", OnCerrar)
+
+g.Show("w480 h320")
+g.Wait()
+
+OnSaludar(ctrl, event) {
+    who := name.Value
+    lbl.Value := "Hola " . who
+    if (who = "mundo")
+        g.Title := "value-ok"
+}
+
+OnEnviar(ctrl, event) {
+    vals := g.Submit()
+    lbl.Value := "Submit: " . vals.Name
+    if (vals.Name = "mundo")
+        g.Title := "submit-ok"
+}
+
+OnCerrar(gui, *) {
+    ExitApp
+}

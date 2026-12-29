@@ -1,0 +1,1282 @@
+; ===========================================================================
+; 3_manual.ark - The ARK manuals, live
+; ===========================================================================
+; One page per subject. Whatever you touch, the strip at the bottom shows the
+; line of code that did it and what it returned.
+;   3_manual.arkui        what is in the window and where it goes
+;   3_manual-*.arkskin    colors, effects and motion
+;   3_manual.ark          this one: what happens when you use it
+; ===========================================================================
+
+#SingleInstance Force
+#ArkUI "3_manual.arkui"
+
+CoordMode("Mouse", "Screen")
+
+; In the same order as the sidebar; "" is a section title.
+global PAGES := ["", "controls", "text", "gradients", "effects", "motion", "", "lists", "colors", "database", "", "panels", "dialogs", "keys", "", "script", "windows"]
+global page := ""
+global roomW := 980             ; what the pages have: the window without the sidebar and the strip
+global roomH := 578
+global db := ""
+global loading := false
+global memberId := 0
+global nativeWindows := []
+global cpuBefore := [0, 0, 0]
+global wheelCount := 0
+global clips := Map()          ; hwnd -> {Win, Image, File}
+global choosing := false
+global clipMoving := false
+global clipNo := 0
+global made := ""             ; the panel the script builds
+
+ArkUI.LoadSkin(A_ScriptDir . "\3_manual-light.arkskin")
+
+SetUpControls()
+SetUpLists()
+SetUpDatabase()
+SetUpMenus()
+SetUpSamples()
+OnExit(CleanUp)
+
+ArkUI["nav"].Value := 2
+GoToPage("controls")
+Show("ArkUI[`"nav`"].Value := 2", "Pick a subject on the left.")
+
+; --- Pages, skin and the strip ----------------------------------------------
+
+Navigate(ctrl, *) {
+    if (PAGES[ctrl.Value] != "") {
+        GoToPage(PAGES[ctrl.Value])
+        Show("ArkUI.Panels[`"p_" . page . "`"].Show()", "Every page is a panel; the others are hidden.")
+    }
+}
+
+GoToPage(id) {
+    global page := id
+    for p in PAGES {
+        if (p != "" and p != id) {
+            ArkUI.Panels["p_" . p].Hide()
+        }
+    }
+    ArkUI.Panels["search"].Hide()
+    ArkUI.Panels["mover"].Hide()
+    if (made != "") {
+        made.Hide()
+    }
+    FitPage()
+    ArkUI.Panels["p_" . id].Show()
+    SetTimer(Computer, id = "motion" ? 1000 : 0)
+    SetTimer(UnderMouse, id = "keys" ? 100 : 0)
+    if (id = "motion") {
+        Computer()
+    }
+}
+
+OnSize(g, minMax, w, h) {
+    if (minMax = -1) {
+        return
+    }
+    global roomW := w - 200
+    global roomH := h - 92
+    FitPage()
+}
+
+; The page takes all the room, and the columns of its list share the width.
+FitPage() {
+    static lists := Map("lists", ["lv", 260, 90, 200], "colors", ["cv", 230, 110, 170], "database", ["db_lv", 60, 220, 150, 130])
+    ArkUI.Panels["p_" . page].Move(200, 0, roomW, roomH)
+    if !lists.Has(page) {
+        return
+    }
+    cols := lists[page]
+    lv := ArkUI[cols[1]]
+    lv.GetPos(, , &w)
+    total := 30    ; room for the scroll bar
+    loop cols.Length - 1 {
+        total += cols[A_Index + 1]
+    }
+    loop cols.Length - 1 {
+        lv.ModifyCol(A_Index, Round(cols[A_Index + 1] * Max(1, w / total)))
+    }
+}
+
+; The line that just ran, and what it gave back.
+Show(code, result := "") {
+    ArkUI["code"].Text := code
+    ArkUI["result"].Text := result
+}
+
+ChangeSkin(ctrl, *) {
+    skin := "3_manual-" . (ctrl.Value ? "dark" : "light") . ".arkskin"
+    ArkUI.LoadSkin(A_ScriptDir . "\" . skin)
+    Show("ArkUI.LoadSkin(A_ScriptDir . `"\" . skin . "`")", "Same window, same data: only the looks changed.")
+}
+
+OnClose(gui, event) {
+    ExitApp()
+}
+
+CleanUp(*) {
+    CloseClips()
+    if (db != "") {
+        db.Close()
+    }
+}
+
+; --- Controls ---------------------------------------------------------------
+
+SetUpControls() {
+    ArkUI["c_toggle2"].Enabled := false
+    ArkUI["i_off"].Enabled := false
+    ArkUI["x_code"].ReadOnly := true
+    ArkUI["x_out"].ReadOnly := true
+    ArkUI["c_combo"].Choose(1)
+    ArkUI["c_drop"].Choose(2)
+    ArkUI["c_radio1"].Value := 1
+    ArkUI["t_wrap"].Value := ArkUI["t_nowrap"].Value := "Write here. This box continues on the next line when the text reaches the edge, or it does not, depending on wrap. The one above shows all of this text on several lines, however wide the window is; the one below keeps it on a single line, and the arrow keys move along it."
+    tv := ArkUI["c_tree"]
+    fruit := tv.Add("Fruit", 0, "Expand")
+    tv.Add("Apple", fruit)
+    tv.Add("Cherry", fruit)
+    tv.Add("Bread", 0)
+    for id in ["d_btn", "d_icon", "d_def"] {
+        ArkUI[id].Choose(1)
+    }
+    ArkUI["d_btn"].Choose(4)
+}
+
+Changed(ctrl, *) {
+    if (ctrl.Name = "c_slider") {
+        ArkUI["c_progress"].Value := ctrl.Value
+    }
+    result := ctrl.Value
+    if (ctrl.Name = "c_combo" or ctrl.Name = "c_drop" or ctrl.Name = "c_list") {
+        result .= "   .Text = " . ctrl.Text
+    } else if (ctrl.Name = "c_tree") {
+        result := ctrl.GetText(ctrl.GetSelection())
+        return Show("ctrl.GetText(ctrl.GetSelection())", result)
+    }
+    Show("ArkUI[`"" . ctrl.Name . "`"].Value", result)
+}
+
+ControlAct(ctrl, *) {
+    c := ArkUI["c_edit"]
+    switch ctrl.Name {
+        case "c_ro":
+            c.ReadOnly := !c.ReadOnly
+            Show("ArkUI[`"c_edit`"].ReadOnly := " . (c.ReadOnly ? "true" : "false"), "It can be read and copied, not changed.")
+        case "c_dis":
+            c.Enabled := !c.Enabled
+            Show("ArkUI[`"c_edit`"].Enabled := " . (c.Enabled ? "true" : "false"), "A disabled field takes no keys and no clicks.")
+        case "c_hide":
+            c.Visible := !c.Visible
+            Show("ArkUI[`"c_edit`"].Visible := " . (c.Visible ? "true" : "false"), "It keeps its place and its text.")
+        case "c_move":
+            c.GetPos(&x, &y, &w, &h)
+            c.Move(x, y, w > 200 ? w - 90 : w + 90, h)
+            Show("ArkUI[`"c_edit`"].Move(x, y, " . (w > 200 ? w - 90 : w + 90) . ", h)", "It was " . w . " px wide.")
+        case "c_focus":
+            c.Focus()
+            Show("ArkUI[`"c_edit`"].Focus()", "The keyboard now writes in the first field.")
+        case "c_reset":
+            c.ReadOnly := false
+            c.Enabled := true
+            c.Visible := true
+            c.GetPos(&x, &y, , &h)
+            ArkUI["c_price"].GetPos(, , &w)
+            c.Move(x, y, w, h)
+            Show("ReadOnly := false, Enabled := true, Visible := true", "Everything as it was.")
+    }
+}
+
+IconAct(ctrl, *) {
+    static n := 0
+    if (ctrl.Name != "i_swap") {
+        return Show("icon: `"showcase-form.png`"   icon-align: right   icon-size: 24", "An icon is a .png, a .ico, a .svg or the <svg> text itself.")
+    }
+    icons := ["showcase-form.png", "showcase-data.png", "showcase-agenda.png", "showcase-home.png"]
+    n := Mod(n, icons.Length) + 1
+    ctrl.SetImage(A_ScriptDir . "\" . icons[n])
+    Show("ctrl.SetImage(A_ScriptDir . `"\" . icons[n] . "`")", "The icon changes without touching the rest.")
+}
+
+ClassAct(ctrl, *) {
+    Show("class: " . SubStr(ctrl.Name, 3), "Every skin defines the nine classes with its own colors.")
+}
+
+; --- Gradients --------------------------------------------------------------
+
+GradientTyped(*) {
+    a := Trim(ArkUI["g_a"].Text)
+    b := Trim(ArkUI["g_b"].Text)
+    if (IsColor(a) and IsColor(b)) {
+        PaintSample(a, b)
+    } else {
+        ArkUI["result"].Text := "Two complete colors are needed, like #22C1C3."
+    }
+}
+
+GradientAct(ctrl, *) {
+    a := Trim(ArkUI["g_a"].Text)
+    b := Trim(ArkUI["g_b"].Text)
+    presets := Map("g_p1", ["#22C1C3", "#FDBB2D"], "g_p2", ["#FDBB2D", "#F37335"], "g_p3", ["#22C1C3", "#6DD5FA"], "g_p4", ["#FF512F", "#F09819"])
+    if presets.Has(ctrl.Name) {
+        a := presets[ctrl.Name][1]
+        b := presets[ctrl.Name][2]
+    } else if (!IsColor(a) or !IsColor(b)) {
+        return Show("ctrl.SetBackground(a, b)", "Two complete colors are needed, like #22C1C3.")
+    }
+    switch ctrl.Name {
+        case "g_solid":
+            ArkUI["g_sample"].SetBackground(a, "")
+            return Show("ctrl.SetBackground(`"" . a . "`")", "With a single color the background is flat.")
+        case "g_panel":
+            ArkUI.Panels["mover"].SetBackground(a, b)
+            ArkUI.Panels["mover"].Show()
+            return Show("panel.SetBackground(`"" . a . "`", `"" . b . "`")", "A panel takes it too. Drag it from the top.")
+        case "g_swap":
+            c := a
+            a := b
+            b := c
+    }
+    ArkUI["g_a"].Text := a
+    ArkUI["g_b"].Text := b
+    PaintSample(a, b)
+}
+
+PaintSample(a, b) {
+    ArkUI["g_sample"].SetBackground(a, b)
+    Show("ArkUI[`"g_sample`"].SetBackground(`"" . a . "`", `"" . b . "`")", a . " at the top, " . b . " at the bottom.")
+}
+
+; #RGB, #RRGGBB or #AARRGGBB
+IsColor(t) {
+    return RegExMatch(t, "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$") > 0
+}
+
+EffectAct(ctrl, *) {
+    name := StrReplace(SubStr(ctrl.Name, 4), "_", "-")
+    Show("class: " . name, "Look for ." . name . ":hover in 3_manual-light.arkskin and copy it to your skin.")
+}
+
+; --- Motion -----------------------------------------------------------------
+
+MotionAct(ctrl, *) {
+    global loading
+    switch ctrl.Name {
+        case "m_load":
+            loading := !loading
+            for id in ["dot1", "dot2", "dot3", "spin", "bar"] {
+                ArkUI[id].Class := id . (loading ? "-on" : "")
+            }
+            ctrl.Text := loading ? "Stop" : "Start"
+            Show("ArkUI[`"bar`"].Class := `"bar" . (loading ? "-on" : "") . "`"", "The script only swaps the class; the skin moves it.")
+        case "m_again":
+            Loop 4 {
+                ArkUI["tile" . A_Index].Class := "tile in" . A_Index . "-wait"
+            }
+            Sleep(50)
+            Loop 4 {
+                ArkUI["tile" . A_Index].Class := "tile in" . A_Index
+            }
+            Show("animation: rise 450ms ease-out 120ms both", "Each card waits a little longer than the one before.")
+        case "m_run":
+            if (ArkUI["ring"].Value >= 25) {
+                SetRing(0)
+            }
+            running := ctrl.Text = "Start"
+            ctrl.Text := running ? "Pause" : "Start"
+            SetTimer(Tick, running ? 1000 : 0)
+            Show("SetTimer(Tick, " . (running ? "1000" : "0") . ")", "The ring empties: countdown: true.")
+        case "m_zero":
+            SetTimer(Tick, 0)
+            ArkUI["m_run"].Text := "Start"
+            SetRing(0)
+            Show("ArkUI[`"ring`"].Value := 0", "Full again.")
+    }
+}
+
+Tick() {
+    SetRing(ArkUI["ring"].Value + 1)
+    if (ArkUI["ring"].Value >= 25) {
+        SetTimer(Tick, 0)
+        ArkUI["m_run"].Text := "Start"
+        SoundBeep(880, 200)
+    }
+}
+
+SetRing(seconds) {
+    ArkUI["ring"].Value := seconds
+    ArkUI["ring"].Text := Format("00:{:02}", 25 - seconds)
+}
+
+; Processor, memory and disk, straight from Windows.
+Computer() {
+    global cpuBefore
+    t := Buffer(24, 0)
+    DllCall("GetSystemTimes", "Ptr", t, "Ptr", t.Ptr + 8, "Ptr", t.Ptr + 16)
+    now := [NumGet(t, 0, "Int64"), NumGet(t, 8, "Int64"), NumGet(t, 16, "Int64")]
+    total := now[2] - cpuBefore[2] + now[3] - cpuBefore[3]
+    idle := now[1] - cpuBefore[1]
+    cpuBefore := now
+    ArkUI["r_cpu"].Value := total > 0 ? Round(100 * (total - idle) / total) : 0
+    m := Buffer(64, 0)
+    NumPut("UInt", 64, m)
+    DllCall("GlobalMemoryStatusEx", "Ptr", m)
+    ArkUI["r_ram"].Value := NumGet(m, 4, "UInt")
+    d := Buffer(24, 0)
+    DllCall("GetDiskFreeSpaceExW", "Str", "C:\", "Ptr", d, "Ptr", d.Ptr + 8, "Ptr", d.Ptr + 16)
+    size := NumGet(d, 8, "Int64")
+    ArkUI["r_disk"].Value := size > 0 ? Round(100 * (size - NumGet(d, 16, "Int64")) / size) : 0
+}
+
+; --- Lists ------------------------------------------------------------------
+
+SetUpLists() {
+    lv := ArkUI["lv"]
+    lv.ModifyCol(1, "260")
+    lv.ModifyCol(2, "90 Right")
+    lv.ModifyCol(3, "200")
+    lv.Stretch := true
+    FillList()
+    cv := ArkUI["cv"]
+    cv.ModifyCol(1, "230")
+    cv.ModifyCol(2, "110 Right")
+    cv.ModifyCol(3, "170")
+    cv.Stretch := true
+    FillStock()
+}
+
+FillList() {
+    lv := ArkUI["lv"]
+    cities := ["Madrid", "Lima", "Bogota", "Mexico", "Buenos Aires", "Santiago"]
+    lv.Delete()
+    Loop 40 {
+        lv.Add("", "Member " . A_Index, 18 + A_Index, cities[Mod(A_Index - 1, 6) + 1])
+    }
+}
+
+ListAct(ctrl, *) {
+    lv := ArkUI["lv"]
+    lb := ArkUI["lb"]
+    row := lv.GetNext()
+    switch ctrl.Name {
+        case "lv_add":
+            row := lv.Add("Select", "Gemma", 33, "Mexico")
+            lv.EnsureVisible(row)
+            Show("lv.Add(`"Select`", `"Gemma`", 33, `"Mexico`")", "New row: " . row)
+        case "lv_ins":
+            lv.Insert(1, "", "Zero", 0, "-")
+            lv.EnsureVisible(1)
+            Show("lv.Insert(1, `"`", `"Zero`", 0, `"-`")", "It goes in at the top; the others move down.")
+        case "lv_mod", "lv_del", "lv_get":
+            if (!row) {
+                return Show("lv.GetNext()", "0: no row is selected. Click one first.")
+            }
+            if (ctrl.Name = "lv_mod") {
+                lv.Modify(row, "", StrUpper(lv.GetText(row, 1)))
+                Show("lv.Modify(" . row . ", `"`", `"" . lv.GetText(row, 1) . "`")", "Only the first column changes.")
+            } else if (ctrl.Name = "lv_del") {
+                lv.Delete(row)
+                Show("lv.Delete(" . row . ")", lv.GetCount() . " rows left.")
+            } else {
+                Show("lv.GetText(lv.GetNext(), 1)", lv.GetText(row, 1) . ", row " . row)
+            }
+        case "lv_cols":
+            lv.InsertCol(2, "80 Right", "Year")
+            n := lv.GetCount("Col")
+            Sleep(700)
+            lv.DeleteCol(2)
+            Show("lv.InsertCol(2, `"80 Right`", `"Year`")   lv.DeleteCol(2)", n . " columns for a moment, " . lv.GetCount("Col") . " again.")
+        case "lv_go":
+            lv.EnsureVisible(20)
+            lv.Choose(20)
+            Show("lv.EnsureVisible(20)   lv.Choose(20)", "Scrolls only as much as it needs.")
+        case "lv_top":
+            lv.EnsureVisible(1)
+            Show("lv.EnsureVisible(1)", "The selected row does not change.")
+        case "lv_count":
+            Show("lv.GetCount()   lv.GetCount(`"Col`")   lv.GetCount(`"Selected`")", lv.GetCount() . " rows, " . lv.GetCount("Col") . " columns, " . lv.GetCount("Selected") . " selected")
+        case "lv_clear":
+            lv.Delete()
+            Show("lv.Delete()", "With no row number it empties the list.")
+        case "lv_fill":
+            FillList()
+            Show("Loop 40 { lv.Add(...) }", lv.GetCount() . " rows")
+        case "lb_add":
+            lb.Add(["four", "five"])
+            Show("lb.Add([`"four`", `"five`"])", lb.GetCount() . " items")
+        case "lb_del":
+            if (!lb.Value) {
+                return Show("lb.Value", "0: pick an item first.")
+            }
+            n := lb.Value
+            lb.Delete(n)
+            Show("lb.Delete(" . n . ")", lb.GetCount() . " items left.")
+        case "lb_pick":
+            if (lb.GetCount() < 2) {
+                return Show("lb.Choose(2)", "There is no second item.")
+            }
+            lb.Choose(2)
+            Show("lb.Choose(2)", "Value = " . lb.Value . ", Text = " . lb.Text)
+    }
+}
+
+RowPicked(ctrl, *) {
+    row := ctrl.GetNext()
+    if (row) {
+        Show("on.change: RowPicked   ->   ctrl.GetNext()", "Row " . row . ": " . ctrl.GetText(row, 1) . ", " . ctrl.GetText(row, 3))
+    }
+}
+
+RowOpened(ctrl, *) {
+    row := ctrl.GetNext()
+    if (row) {
+        Show("on.doubleclick: RowOpened", "Double click on " . ctrl.GetText(row, 1))
+    }
+}
+
+ColumnClicked(ctrl, *) {
+    Show("on.colclick: ColumnClicked   ->   ctrl.ClickedCol()", "Column " . ctrl.ClickedCol())
+}
+
+ItemPicked(ctrl, *) {
+    Show("ArkUI[`"lb`"].Text", ctrl.Text . ", item " . ctrl.Value)
+}
+
+; --- List colors ------------------------------------------------------------
+
+FillStock() {
+    cv := ArkUI["cv"]
+    cv.Delete()
+    for item in [["Screws", 80, "ok"], ["Nuts", 12, "error"], ["Washers", 55, "ok"], ["Bearings", 4, "error"], ["Cables", 120, "ok"], ["Paint", 31, "review"]] {
+        cv.Add("", item*)
+    }
+}
+
+ColorAct(ctrl, *) {
+    cv := ArkUI["cv"]
+    switch ctrl.Name {
+        case "cv_low":
+            n := cv.ColorIf(2, "<", 20, "errorbg", "error", "Row")
+            Show("lv.ColorIf(2, `"<`", 20, `"errorbg`", `"error`", `"Row`")", n . " rows painted. These names follow the skin.")
+        case "cv_err":
+            n := cv.ColorIf(3, "contains", "error", "#FFE0E0", "#990000", "Row")
+            Show("lv.ColorIf(3, `"contains`", `"error`", `"#FFE0E0`", `"#990000`", `"Row`")", n . " rows painted")
+        case "cv_col":
+            cv.SetColumnColor(3, "#FFF2CC", "#804000")
+            Show("lv.SetColumnColor(3, `"#FFF2CC`", `"#804000`")", "The whole column, header included.")
+        case "cv_row":
+            cv.SetRowColor(5, "okbg", "ok")
+            Show("lv.SetRowColor(5, `"okbg`", `"ok`")", "The whole row 5.")
+        case "cv_cell":
+            cv.SetCellColor(2, 2, "#C62828", "#FFFFFF")
+            Show("lv.SetCellColor(2, 2, `"#C62828`", `"#FFFFFF`")", "Row 2, column 2.")
+        case "cv_many":
+            n := cv.SetCellColor("1,3", "1-3", "#DDEEFF", "#11111B")
+            Show("lv.SetCellColor(`"1,3`", `"1-3`", `"#DDEEFF`", `"#11111B`")", n . " cells: rows 1 and 3, columns 1 to 3.")
+        case "cv_new":
+            row := cv.Add("Back#CCFFCC Text#B00020", "New kit", 7, "new")
+            cv.EnsureVisible(row)
+            Show("lv.Add(`"Back#CCFFCC Text#B00020`", `"New kit`", 7, `"new`")", "Row " . row . " is born painted.")
+        case "cv_prio":
+            cv.ClearColor("All")
+            cv.SetColumnColor(2, "#EEEEEE", "#0000FF")
+            cv.SetRowColor(2, "#CCFFCC", "#006400")
+            cv.SetCellColor(2, 2, "#FFCCCC", "#990000")
+            Show("SetColumnColor(2, ...)   SetRowColor(2, ...)   SetCellColor(2, 2, ...)", "Where they cross, the cell wins: " . cv.GetCellColor(2, 2))
+        case "cv_read":
+            row := Max(1, cv.GetNext())
+            Show("lv.GetCellColor(" . row . ", 2)", "`"" . cv.GetCellColor(row, 2) . "`"   (background|text)")
+        case "cv_theme":
+            cv.SetRowColor(0, "infobg", "info")
+            Show("lv.SetRowColor(0, `"infobg`", `"info`")", "0 is every row. Switch the skin: these colors adapt.")
+        case "cv_cells":
+            cv.ClearColor("cells")
+            Show("lv.ClearColor(`"cells`")", "The row and column colors underneath show again.")
+        case "cv_all":
+            FillStock()
+            cv.ClearColor("All")
+            Show("lv.ClearColor(`"All`")", "Back to what the skin says.")
+    }
+}
+
+; --- Database ---------------------------------------------------------------
+
+SetUpDatabase() {
+    global db
+    lv := ArkUI["db_lv"]
+    lv.ModifyCol(1, "60 Right")
+    lv.ModifyCol(2, "220")
+    lv.ModifyCol(3, "150")
+    lv.ModifyCol(4, "130")
+    lv.Stretch := true
+    try {
+        db := SqliteDB(A_Temp . "\ark_manual.db")
+        db.Exec("CREATE TABLE IF NOT EXISTS members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone TEXT)")
+        if (db.QueryRow("SELECT COUNT(*) FROM members")[1] = 0) {
+            for m in [["Ann Baker", "Lima", "555-0101"], ["Bruno Diaz", "Madrid", "555-0102"], ["Carla Ruiz", "Mexico", "555-0103"], ["Dan O'Hara", "Dublin", "555-0104"]] {
+                db.Exec("INSERT INTO members (name, city, phone) VALUES (?1, ?2, ?3)", m)
+            }
+        }
+        LoadMembers()
+    } catch as e {
+        db := ""
+        for id in ["db_new", "db_save", "db_del", "db_100", "db_undo", "db_find"] {
+            ArkUI[id].Enabled := false
+        }
+        ArkUI["db_name"].Value := "No SQLite: " . e.Message
+    }
+}
+
+LoadMembers() {
+    lv := ArkUI["db_lv"]
+    lv.Delete()
+    text := "%" . Trim(ArkUI["db_find"].Value) . "%"
+    for r in db.Query("SELECT id, name, city, phone FROM members WHERE name LIKE ?1 OR city LIKE ?1 ORDER BY name LIMIT 500", [text]) {
+        lv.Add("", r[1], r[2], r[3], r[4])
+        if (r[1] = memberId) {
+            lv.Choose(lv.GetCount())
+        }
+    }
+    return lv.GetCount()
+}
+
+DbSearch(ctrl, *) {
+    n := LoadMembers()
+    Show("db.Query(`"SELECT ... WHERE name LIKE ?1 OR city LIKE ?1`", [`"%" . ctrl.Value . "%`"])", n . " rows")
+}
+
+DbPicked(ctrl, *) {
+    row := ctrl.GetNext()
+    if (row) {
+        id := Integer(ctrl.GetText(row, 1))
+        r := db.QueryRow("SELECT name, city, phone FROM members WHERE id = ?1", [id])
+        EditMember(id, r[1], r[2], r[3])
+        Show("db.QueryRow(`"SELECT name, city, phone FROM members WHERE id = ?1`", [" . id . "])", r[1])
+    }
+}
+
+EditMember(id, name := "", city := "", phone := "") {
+    global memberId := id
+    ArkUI["db_name"].Value := name
+    ArkUI["db_city"].Value := city
+    ArkUI["db_phone"].Value := phone
+}
+
+DbAct(ctrl, *) {
+    global memberId
+    switch ctrl.Name {
+        case "db_new":
+            EditMember(0)
+            ArkUI["db_name"].Focus()
+            Show("id = 0", "Fill in the record and press Save.")
+        case "db_save":
+            values := [Trim(ArkUI["db_name"].Value), Trim(ArkUI["db_city"].Value), Trim(ArkUI["db_phone"].Value)]
+            if (values[1] = "") {
+                ArkUI["db_name"].Focus()
+                return Show("Trim(ArkUI[`"db_name`"].Value) = `"`"", "The name is missing.")
+            }
+            if (memberId) {
+                values.Push(memberId)
+                db.Exec("UPDATE members SET name = ?1, city = ?2, phone = ?3 WHERE id = ?4", values)
+                Show("db.Exec(`"UPDATE members SET name = ?1, ... WHERE id = ?4`", [...])", "Member " . memberId . " saved.")
+            } else {
+                db.Exec("INSERT INTO members (name, city, phone) VALUES (?1, ?2, ?3)", values)
+                memberId := db.LastInsertRowid()
+                Show("db.Exec(`"INSERT INTO members ... VALUES (?1, ?2, ?3)`", [...])", "db.LastInsertRowid() = " . memberId)
+            }
+            ArkUI["db_find"].Value := ""
+            LoadMembers()
+        case "db_del":
+            if (!memberId) {
+                return Show("DELETE FROM members WHERE id = ?1", "Pick a member first.")
+            }
+            if (MsgBox("Delete " . ArkUI["db_name"].Value . "?", "Members", "YesNo Icon? Default2") = "Yes") {
+                db.Exec("DELETE FROM members WHERE id = ?1", [memberId])
+                Show("db.Exec(`"DELETE FROM members WHERE id = ?1`", [" . memberId . "])", "Deleted.")
+                EditMember(0)
+                LoadMembers()
+            }
+        case "db_100":
+            start := A_TickCount
+            db.Begin()
+            try {
+                Loop 100 {
+                    db.Exec("INSERT INTO members (name, city, phone) VALUES (?1, ?2, ?3)", ["Guest " . A_Index, "Everywhere", ""])
+                }
+                db.Commit()
+                Show("db.Begin()   Loop 100 { db.Exec(...) }   db.Commit()", "100 rows in " . (A_TickCount - start) . " ms")
+            } catch as e {
+                db.Rollback()
+                Show("db.Rollback()", e.Message)
+            }
+            LoadMembers()
+        case "db_undo":
+            db.Begin()
+            try {
+                db.Exec("DELETE FROM members")
+                db.Exec("INSERT INTO members (name) VALUES (NULL)")
+                db.Commit()
+            } catch as e {
+                db.Rollback()
+                Show("db.Begin()   db.Exec(`"DELETE FROM members`")   ...   db.Rollback()", "It failed (" . e.Message . ") and nobody was lost: " . LoadMembers() . " rows.")
+            }
+    }
+}
+
+; --- Panels, menus and tray -------------------------------------------------
+
+SetUpMenus() {
+    global bar := MenuBar()
+    file := Menu()
+    file.Add("&Open...", MenuPicked)
+    file.Add("&Save", MenuPicked)
+    file.Add()
+    file.Add("E&xit", (*) => ExitApp())
+    bar.Add("&File", file)
+    global help := Menu()
+    help.Add("&About", MenuPicked)
+    help.Add("Not available", MenuPicked)
+    help.Disable("Not available")
+    bar.Add("&Help", help)
+    A_TrayMenu.Delete()
+    A_TrayMenu.Add("Show the window", (*) => ArkUI.Show())
+    A_TrayMenu.Add()
+    A_TrayMenu.Add("Exit", (*) => ExitApp())
+    A_TrayMenu.SetDefault("Show the window")
+    TraySetTooltip("ARK manual")
+}
+
+; Items of a menu.
+ItemCount(menu) => DllCall("GetMenuItemCount", "ptr", menu.Handle)
+
+MenuPicked(item, pos, menu) {
+    if (item = "Show totals") {
+        menu.ToggleCheck(item)
+    }
+    Show("MenuPicked(item, pos, menu)", item . ", position " . pos . " of " . ItemCount(menu))
+}
+
+PanelAct(ctrl, *) {
+    global made
+    switch ctrl.Name {
+        case "p_search":
+            ArkUI["sr_edit"].Value := ""
+            SearchTyped()
+            ArkUI.Panels["search"].Show()
+            ArkUI["sr_edit"].Focus()
+            Show("ArkUI.Panels[`"search`"].Show()", "Click outside to close it: dismiss: true.")
+        case "p_drag":
+            ArkUI.Panels["mover"].Show()
+            Show("drag-strip: 42", "The top 42 pixels move the panel.")
+        case "mv_close":
+            ArkUI.Panels["mover"].Hide()
+        case "p_made":
+            if (made = "") {
+                made := ArkUI.Panel("x420 y200 w320 h150 Radius=14 Dismiss")
+                made.Add("Text", "x20 y20 w280 h24", "Not one line of this is in the .arkui")
+                made.Add("Button", "x20 y90 w120 h34", "Got it").OnEvent("Click", (*) => made.Hide())
+            }
+            made.Show()
+            Show("p := ArkUI.Panel(`"x420 y200 w320 h150 Radius=14 Dismiss`")   p.Add(`"Button`", ...)", "For panels you only know about at run time.")
+    }
+}
+
+SearchTyped(*) {
+    text := Trim(ArkUI["sr_edit"].Value)
+    found := []
+    Loop 40 {
+        if (text = "" or InStr("Member " . A_Index, text)) {
+            found.Push("Member " . A_Index)
+        }
+    }
+    ArkUI["sr_list"].SetItems(found)
+}
+
+SearchPicked(ctrl, *) {
+    ArkUI.Panels["search"].Hide()
+    Show("ArkUI.Panels[`"search`"].Hide()", "You picked " . ctrl.Text)
+}
+
+MenuAct(ctrl, *) {
+    static withBar := false, shared := false
+    switch ctrl.Name {
+        case "n_pop":
+            export := Menu()
+            export.Add("PDF", MenuPicked)
+            export.Add("Spreadsheet", MenuPicked)
+            m := Menu()
+            m.Add("Refresh", MenuPicked)
+            m.SetIcon("Refresh", A_ScriptDir . "\AutoRustKey.ico")
+            m.Add("Export", export)
+            m.Add()
+            m.Add("Show totals", MenuPicked)
+            m.Check("Show totals")
+            m.Add("Not available", MenuPicked)
+            m.Disable("Not available")
+            Show("m := Menu()   m.Add(`"Refresh`", MenuPicked)   m.Show()", "Closed without choosing.")
+            m.Show()
+        case "n_bar":
+            withBar := !withBar
+            ArkUI.MenuBar := withBar ? bar : ""
+            Show("ArkUI.MenuBar := " . (withBar ? "bar" : "`"`""), withBar ? "File and Help are in the title bar." : "The title bar is plain again.")
+        case "n_item":
+            help.Add("Topic " . (ItemCount(help) - 1), MenuPicked)
+            Show("help.Add(`"Topic " . (ItemCount(help) - 2) . "`", MenuPicked)", "Help has " . ItemCount(help) . " items. The bar updates by itself.")
+        case "n_share":
+            shared := !shared
+            if (shared) {
+                bar.Add("Share", MenuPicked)
+                bar.SetIcon("Share", A_ScriptDir . "\AutoRustKey.ico")
+            } else {
+                bar.Delete("Share")
+            }
+            withBar := true
+            ArkUI.MenuBar := bar
+            Show(shared ? "bar.Add(`"Share`", MenuPicked)   bar.SetIcon(`"Share`", icon)" : "bar.Delete(`"Share`")", "An item with a handler instead of a submenu is a button.")
+    }
+}
+
+TrayAct(ctrl, *) {
+    static n := 0
+    switch ctrl.Name {
+        case "y_tip":
+            n += 1
+            TraySetTooltip("ARK manual, tooltip " . n)
+            Show("TraySetTooltip(`"ARK manual, tooltip " . n . "`")", "Leave the mouse over the icon to read it.")
+        case "y_off":
+            TrayRemoveIcon()
+            Show("TrayRemoveIcon()", "The script keeps running.")
+        case "y_on":
+            TraySetIcon(A_ScriptDir . "\AutoRustKey.ico")
+            TraySetTooltip("ARK manual")
+            Show("TraySetIcon(A_ScriptDir . `"\AutoRustKey.ico`")", "Any .ico works.")
+        case "y_hide":
+            TraySetIcon(A_ScriptDir . "\AutoRustKey.ico")
+            TrayTip("Double-click the icon to bring the window back.", "ARK manual")
+            ArkUI.Hide()
+            Show("ArkUI.Hide()", "And ArkUI.Show() from the tray menu.")
+    }
+}
+
+; --- Dialogs ----------------------------------------------------------------
+
+DialogAct(ctrl, *) {
+    switch ctrl.Name {
+        case "d_show":
+            options := ArkUI["d_btn"].Text . " " . ArkUI["d_icon"].Text
+            if (ArkUI["d_def"].Value > 1) {
+                options .= " Default" . ArkUI["d_def"].Value
+            }
+            seconds := Trim(ArkUI["d_time"].Text)
+            if (IsNumber(seconds) and seconds > 0) {
+                options .= " T" . seconds
+            }
+            r := MsgBox(ArkUI["d_text"].Text, ArkUI["d_title"].Text, options)
+            Show("MsgBox(text, title, `"" . options . "`")", "`"" . r . "`"")
+        case "d_three":
+            a := MsgBox("Step 1 of 3: this is what will happen.", "In a row", "OK Iconi")
+            b := MsgBox("Step 2 of 3: go on?", "In a row", "YesNoCancel Icon? Default2")
+            c := MsgBox("Step 3 of 3: done.", "In a row", "OK Icon+")
+            Show("a := MsgBox(...)   b := MsgBox(...)   c := MsgBox(...)", a . ", " . b . ", " . c)
+        case "d_in", "d_in5", "d_pass":
+            options := Map("d_in", "", "d_in5", "T5", "d_pass", "Password")[ctrl.Name]
+            r := InputBox(ArkUI["d_ask"].Text, "InputBox", options, ctrl.Name = "d_in" ? "Ann" : "")
+            Show("r := InputBox(question, title, `"" . options . "`", default)", "r.Result = " . r.Result . (ctrl.Name = "d_pass" ? ", " . StrLen(r.Value) . " characters" : ", r.Value = " . r.Value))
+        case "d_tip":
+            ToolTip("A short hint next to the mouse.")
+            SetTimer(() => ToolTip(), -2200)
+            Show("ToolTip(`"A short hint next to the mouse.`")   SetTimer(() => ToolTip(), -2200)", "It closes by itself.")
+        case "d_tray":
+            TrayTip("Three members were saved.", "ARK manual")
+            Show("TrayTip(`"Three members were saved.`", `"ARK manual`")", "By the clock.")
+        case "d_splash":
+            SplashScreen("Getting everything ready...", "ARK manual", 1800, A_ScriptDir . "\ark_logo.png")
+            Show("SplashScreen(text, title, 1800, logo)", "For the first seconds of a slow start.")
+    }
+}
+
+; --- Keys and mouse ---------------------------------------------------------
+
+OnKeysPage() {
+    return page = "keys" and WinActive("ahk_id " . ArkUI.Hwnd)
+}
+
+#HotIf OnKeysPage()
+::btw::by the way
+::sig::Kind regards,{Enter}The ARK team
+F7:: {
+    ArkUI["k_edit"].Value .= FormatTime(, "HH:mm:ss") . " "
+    Show("F7::ArkUI[`"k_edit`"].Value .= FormatTime(, `"HH:mm:ss`")", "Hotkey F7")
+}
+^!k::Show("^!k::", "Ctrl + Alt + K")
+^WheelUp::Spin(1)
+^WheelDown::Spin(-1)
+^MButton::Spin(-wheelCount)
+XButton1::Spin(-wheelCount)
+#LButton:: {
+    MouseGetPos(&x1, &y1)
+    while GetKeyState("LButton", "P") {
+        MouseGetPos(&x2, &y2)
+        ArkUI["k_area"].Text := Abs(x2 - x1) . " x " . Abs(y2 - y1)
+        Sleep(20)
+    }
+    Show("while GetKeyState(`"LButton`", `"P`") { MouseGetPos(&x2, &y2) }", ArkUI["k_area"].Text)
+}
+#HotIf
+
+Spin(n) {
+    global wheelCount
+    wheelCount += n
+    ArkUI["k_num"].Text := wheelCount
+    Show(n = 0 or wheelCount = 0 ? "^MButton::Spin(-wheelCount)" : "^WheelUp::Spin(1)", wheelCount)
+}
+
+KeyAct(ctrl, *) {
+    if (ctrl.Name = "k_send") {
+        ArkUI["k_edit"].Focus()
+        Sleep(60)
+        SendText("Typed by the script. ")
+        return Show("SendText(`"Typed by the script. `")", "As if it came from the keyboard, any characters.")
+    }
+    Suspend(-1)
+    ctrl.Text := A_IsSuspended ? "Resume shortcuts" : "Suspend shortcuts"
+    Show("Suspend(-1)", "A_IsSuspended = " . A_IsSuspended)
+}
+
+UnderMouse() {
+    static KEYS := ["LCtrl", "RCtrl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "Space", "Enter", "Tab", "Up", "Down", "Left", "Right", "A", "S", "D", "F", "LButton", "RButton", "MButton"]
+    held := ""
+    for k in KEYS {
+        if GetKeyState(k, "P") {
+            held .= (held = "" ? "" : " + ") . k
+        }
+    }
+    ArkUI["k_down"].Text := held = "" ? "-" : held
+    MouseGetPos(&x, &y, &win)
+    title := ""
+    try title := WinGetTitle("ahk_id " . win)
+    ArkUI["k_under"].Text := x . ", " . y . "   " . SubStr(title, 1, 70)
+}
+
+; --- The language -----------------------------------------------------------
+; Each Sample_ function returns the text to show. Its own source is what the
+; page displays, so the code on screen is always the code that ran.
+
+SetUpSamples() {
+    names := ["Text", "Numbers", "Array", "Map", "Dates", "Files", "Errors", "Closures", "Classes", "RegEx", "Timer", "Pick a file", "Pick a folder", "Clipboard", "This script"]
+    ArkUI["x_list"].SetItems(names)
+}
+
+RunSample(ctrl, *) {
+    name := "Sample_" . StrReplace(ctrl.Text, " ", "")
+    source := ""
+    try source := FileRead(A_ScriptFullPath, "UTF-8")
+    ArkUI["x_code"].Value := RegExMatch(source, "ims)^\Q" . name . "\E\(\) \{\R(.*?)^\}", &m) ? RegExReplace(m[1], "m)^    ") : "The source is not next to the program."
+    try {
+        result := %name%()
+    } catch as e {
+        result := "Error: " . e.Message
+    }
+    ArkUI["x_out"].Value := result
+    Show(name . "()", ctrl.Text)
+}
+
+Sample_Text() {
+    s := "  Hello from ARK  "
+    out := "Trim: [" . Trim(s) . "]`n"
+    out .= "StrUpper: " . StrUpper("ark") . "`n"
+    out .= "StrReplace: " . StrReplace("a-b-c", "-", "_") . "`n"
+    out .= "SubStr: " . SubStr("AutoRustKey", 5, 4) . "`n"
+    out .= "Format: " . Format("{:05} {:.2f}", 42, 3.14159)
+    return out
+}
+
+Sample_Numbers() {
+    return "Min(3, 1, 2) = " . Min(3, 1, 2)
+        . "`n2 ** 8 = " . 2 ** 8
+        . "`nMod(17, 5) = " . Mod(17, 5)
+        . "`nRound(2.567, 1) = " . Round(2.567, 1)
+        . "`nRandom(1, 6) = " . Random(1, 6)
+}
+
+Sample_Array() {
+    fruit := ["apple", "pear"]
+    fruit.Push("grape")
+    out := fruit.Length . " items`n"
+    for i, name in fruit {
+        out .= i . ". " . name . "`n"
+    }
+    return out . "Pop: " . fruit.Pop()
+}
+
+Sample_Map() {
+    ages := Map("ann", 30, "luis", 41)
+    ages["mary"] := 25
+    out := "ages[`"luis`"] = " . ages["luis"] . "`n"
+    for name, age in ages {
+        out .= name . " is " . age . "`n"
+    }
+    return out . "Has(`"bob`"): " . ages.Has("bob")
+}
+
+Sample_Dates() {
+    later := DateAdd(A_Now, 30, "Days")
+    return "Today: " . FormatTime(, "yyyy-MM-dd HH:mm")
+        . "`nIn 30 days: " . FormatTime(later, "yyyy-MM-dd")
+        . "`nDays until then: " . DateDiff(later, A_Now, "Days")
+}
+
+Sample_Files() {
+    path := A_Temp . "\ark_manual.txt"
+    FileWrite("line 1", path)
+    FileAppend("`nline 2", path)
+    text := FileRead(path)
+    size := FileGetSize(path)
+    FileDelete(path)
+    return text . "`n(" . size . " bytes, now deleted)"
+}
+
+Sample_Errors() {
+    try {
+        throw ValueError("something went wrong on purpose")
+    } catch ValueError as e {
+        return Type(e) . ": " . e.Message
+    } finally {
+        SoundBeep(660, 60)
+    }
+}
+
+Sample_Closures() {
+    ; An arrow function remembers the variables it uses: here, those of each
+    ; call of Greeter. (The variable of a "for" is empty when the loop ends.)
+    greet := []
+    for name in ["Ann", "Luis", "Mary"] {
+        greet.Push(Greeter(name))
+    }
+    return greet[1]() . "`n" . greet[2]() . "`n" . greet[3]()
+}
+
+Greeter(name) {
+    return () => "Hello, " . name
+}
+
+Sample_Classes() {
+    account := SampleAccount("Ann")
+    account.Deposit(150)
+    account.Deposit(50)
+    return account.Owner . " has " . account.Balance
+}
+
+class SampleAccount {
+    Balance := 0
+    __New(owner) {
+        this.Owner := owner
+    }
+    Deposit(amount) {
+        this.Balance += amount
+    }
+}
+
+Sample_RegEx() {
+    text := "Order A-1201, due 2026-12-24"
+    RegExMatch(text, "(\w)-(\d+)", &m)
+    return "Match: " . m[0] . "`nNumber: " . m[2]
+        . "`nReplaced: " . RegExReplace(text, "\d{4}-(\d\d)-(\d\d)", "$2/$1")
+}
+
+Sample_Timer() {
+    ; A negative time runs it only once.
+    SetTimer(() => (ArkUI["x_out"].Value .= "`nTwo seconds later."), -2000)
+    return "Waiting without blocking the window..."
+}
+
+Sample_PickAFile() {
+    path := FileSelect(, A_ScriptDir, "Choose a file", "Scripts (*.ark)")
+    return path = "" ? "Cancelled" : path
+}
+
+Sample_PickAFolder() {
+    folder := DirSelect("*" . A_MyDocuments, , "Choose a folder")
+    return folder = "" ? "Cancelled" : folder
+}
+
+Sample_Clipboard() {
+    before := A_Clipboard
+    A_Clipboard := "Copied by ARK"
+    text := A_Clipboard
+    A_Clipboard := before
+    return "Clipboard: " . text . "`n(your own text is back in it)"
+}
+
+Sample_ThisScript() {
+    return A_ScriptName . "`n" . A_ScriptDir . "`nARK " . A_ArkVersion
+        . (A_PtrSize = 8 ? ", 64-bit" : ", 32-bit") . "`nWindows " . A_OSVersion
+}
+
+; --- Windows and other programs ---------------------------------------------
+
+; Native controls, like AutoHotkey v2. The buttons remember their fruit, and
+; Anchor (an ARK option) keeps the layout when the window is resized.
+ShowChoice(info, title, name, button, *) {
+    info.Text := title . ": " . button.Text . " for " . name.Value
+}
+
+OpenNative(title, x) {
+    g := Gui("+Resize", title)
+    g.SetFont("s9", "Segoe UI")
+    g.Add("Text", "xm", "Name:")
+    name := g.Add("Edit", "w300 Anchor=lr vName")
+    list := g.Add("ListView", "xm w300 h120 Anchor=ltrb Stretch", ["Fruit", "Price"])
+    list.Add("", "Apple", 120)
+    list.Add("", "Pear", 95)
+    info := g.Add("Text", "xm w300 Anchor=lb", "Choose a button.")
+    for i, fruit in ["Apple", "Pear", "Grape"] {
+        b := g.Add("Button", (i = 1 ? "xm" : "x+6") . " w96 Anchor=lb", fruit)
+        b.OnEvent("Click", ShowChoice.Bind(info, title, name))
+    }
+    g.Show("x" . x . " y200")
+    nativeWindows.Push(g)
+    return g
+}
+
+WindowAct(ctrl, *) {
+    global nativeWindows
+    switch ctrl.Name {
+        case "w_native":
+            OpenNative("Native window", 260)
+            Show("g := Gui(`"+Resize`", title)   g.Add(`"Edit`", `"w300 Anchor=lr`")   g.Show()", "Drag a corner: the anchors do the rest.")
+        case "w_two":
+            OpenNative("Window A", 200)
+            OpenNative("Window B", 580)
+            Show("OpenNative(`"Window A`", 200)   OpenNative(`"Window B`", 580)", "Each button remembers its own window and its own fruit.")
+        case "w_uia":
+            g := OpenNative("UIA target", 260)
+            Sleep(200)
+            try {
+                f := UIA.ElementFromHandle(g.Hwnd)
+                f.FindElement({Type: "Edit"}).Value := "Ann"
+                f.FindElement({Type: "Button", Name: "Pear"}).Click()
+                Show("f.FindElement({Type: `"Button`", Name: `"Pear`"}).Click()", "Found by type and name, with no coordinates.")
+            } catch as e {
+                Show("UIA.ElementFromHandle(g.Hwnd)", e.Message)
+            }
+        case "w_close":
+            for g in nativeWindows {
+                try g.Destroy()
+            }
+            nativeWindows := []
+            Show("g.Destroy()", "Closed.")
+    }
+}
+
+#HotIf ArkUI["w_spy"].Value
+F8:: {
+    try {
+        el := UIA.ElementFromPoint()
+        line := 'UIA.ElementFromHandle("' . WinGetTitle(el.WinId) . '").FindElement({Type: "' . el.TypeName . '", Name: "' . el.Name . '"})'
+        A_Clipboard := line
+        el.Highlight(800)
+        Show(line, "Copied to the clipboard.")
+    } catch as e {
+        Show("UIA.ElementFromPoint()", e.Message)
+    }
+}
+
+; --- Screen clips -----------------------------------------------------------
+
+#HotIf ArkUI["w_clip"].Value
+#LButton::ChooseArea()
+#HotIf choosing
+*Esc::return
+#HotIf
+
+ClipSwitch(ctrl, *) {
+    static token := 0
+    if (!token) {
+        DllCall("LoadLibrary", "Str", "gdiplus")
+        start := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
+        NumPut("UInt", 1, start)
+        DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", start, "Ptr", 0)
+        global frame := Gui("-Caption +AlwaysOnTop +ToolWindow", "Clip frame")
+        frame.BackColor := "0F9D8A"
+        WinSetTransparent(90, frame)
+    }
+    Show("#LButton::ChooseArea()", ctrl.Value ? "Hold Win and drag over any program." : "Off.")
+}
+
+ChooseArea() {
+    global choosing := true
+    MouseGetPos(&x1, &y1)
+    shown := false, w := 0, h := 0
+    while GetKeyState("LButton", "P") {
+        MouseGetPos(&x2, &y2)
+        x := Min(x1, x2), y := Min(y1, y2), w := Abs(x2 - x1), h := Abs(y2 - y1)
+        if GetKeyState("Escape", "P") {
+            w := 0
+            break
+        }
+        if (w > 4 and h > 4) {
+            if (!shown) {
+                frame.Show("NA x" . x . " y" . y . " w" . w . " h" . h)
+            }
+            shown := true
+            WinMove(x, y, w, h, frame)
+        }
+        Sleep(10)
+    }
+    frame.Hide()
+    if (w > 4 and h > 4) {
+        Sleep(80)   ; let Windows finish erasing the frame
+        try {
+            FloatClip(x, y, w, h)
+            Show("BitBlt + GdipSaveImageToFile + Gui(`"-Caption +AlwaysOnTop`")", w . " x " . h . " pixels, copied to the clipboard.")
+        } catch as e {
+            Show("FloatClip(x, y, w, h)", e.Message)
+        }
+    }
+    choosing := false
+}
+
+FloatClip(x, y, w, h) {
+    global clipNo
+    clipNo += 1
+    image := CaptureScreen(x, y, w, h)
+    CopyImage(image)
+    file := A_Temp . "\ark_clip_" . A_TickCount . "_" . clipNo . ".png"
+    SavePng(image, file)
+    v := Gui("-Caption +AlwaysOnTop +ToolWindow", "Clip")
+    v.MarginX := 0, v.MarginY := 0
+    hwnd := v.Hwnd
+    photo := v.Add("Picture", "x0 y0 w" . w . " h" . h, file)
+    photo.OnEvent("DoubleClick", (*) => CloseClip(hwnd))
+    photo.OnEvent("ContextMenu", (*) => ClipMenu(hwnd))
+    v.Show("NA x" . x . " y" . y . " w" . w . " h" . h)
+    clips[hwnd] := {Win: v, Image: image, File: file}
+    SetTimer(MoveClip, 15)
+}
+
+CaptureScreen(x, y, w, h) {
+    screen := DllCall("GetDC", "Ptr", 0, "Ptr")
+    memory := DllCall("gdi32\CreateCompatibleDC", "Ptr", screen, "Ptr")
+    image := DllCall("gdi32\CreateCompatibleBitmap", "Ptr", screen, "Int", w, "Int", h, "Ptr")
+    old := DllCall("gdi32\SelectObject", "Ptr", memory, "Ptr", image, "Ptr")
+    ok := DllCall("gdi32\BitBlt", "Ptr", memory, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", screen, "Int", x, "Int", y, "UInt", 0x40CC0020)
+    DllCall("gdi32\SelectObject", "Ptr", memory, "Ptr", old)
+    DllCall("gdi32\DeleteDC", "Ptr", memory)
+    DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
+    if (!ok) {
+        DllCall("gdi32\DeleteObject", "Ptr", image)
+        throw Error("The screen could not be copied.")
+    }
+    return image
+}
+
+SavePng(image, file) {
+    holder := Buffer(A_PtrSize, 0)
+    DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", image, "Ptr", 0, "Ptr", holder)
+    bitmap := NumGet(holder, 0, "Ptr")
+    png := Buffer(16, 0)   ; GDI+ encoder for PNG
+    DllCall("ole32\CLSIDFromString", "Str", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", png)
+    status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", bitmap, "Str", file, "Ptr", png, "Ptr", 0)
+    DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
+    if (status != 0) {
+        throw Error("Could not save " . file . " (GDI+ " . status . ")")
+    }
+}
+
+CopyImage(image) {
+    copy := DllCall("CopyImage", "Ptr", image, "UInt", 0, "Int", 0, "Int", 0, "UInt", 0, "Ptr")
+    Loop 10 {
+        if DllCall("OpenClipboard", "Ptr", frame.Hwnd) {
+            DllCall("EmptyClipboard")
+            done := DllCall("SetClipboardData", "UInt", 2, "Ptr", copy, "Ptr")
+            DllCall("CloseClipboard")
+            if (done) {
+                return
+            }
+            break
+        }
+        Sleep(20)   ; another program has it open
+    }
+    DllCall("gdi32\DeleteObject", "Ptr", copy)
+}
+
+MoveClip() {
+    global clipMoving
+    before := clipMoving
+    clipMoving := GetKeyState("LButton", "P")
+    if (choosing or before or !clipMoving) {
+        return
+    }
+    MouseGetPos(&x1, &y1, &hwnd)
+    if (!clips.Has(hwnd)) {
+        return
+    }
+    WinGetPos(&x, &y, , , hwnd)
+    while (GetKeyState("LButton", "P") and clips.Has(hwnd)) {
+        MouseGetPos(&x2, &y2)
+        if (x2 != x1 or y2 != y1) {
+            WinMove(x + x2 - x1, y + y2 - y1, , , hwnd)
+        }
+        Sleep(10)
+    }
+    clipMoving := false
+}
+
+ClipMenu(hwnd) {
+    m := Menu()
+    m.Add("Copy", (*) => CopyImage(clips[hwnd].Image))
+    m.Add("Save as...", (*) => SaveClip(hwnd))
+    m.Add()
+    m.Add("Close", (*) => CloseClip(hwnd))
+    m.Add("Close all", CloseClips)
+    m.Show()
+}
+
+SaveClip(hwnd) {
+    path := FileSelect("S16", A_MyDocuments . "\Clip " . FormatTime(, "yyyy-MM-dd HH-mm-ss") . ".png", "Save the clip", "PNG image (*.png)")
+    if (path = "") {
+        return
+    }
+    if (SubStr(path, -4) != ".png") {
+        path .= ".png"
+    }
+    try {
+        FileCopy(clips[hwnd].File, path, true)
+    } catch as e {
+        MsgBox("It could not be saved.`n" . e.Message, "Clip", "Iconx")
+    }
+}
+
+CloseClip(hwnd) {
+    if (!clips.Has(hwnd)) {
+        return
+    }
+    c := clips[hwnd]
+    clips.Delete(hwnd)
+    if (clips.Count = 0) {
+        SetTimer(MoveClip, 0)
+    }
+    c.Win.Destroy()
+    DllCall("gdi32\DeleteObject", "Ptr", c.Image)
+    Loop 20 {   ; the window lets go of the file when it finishes closing
+        try {
+            FileDelete(c.File)
+            break
+        }
+        Sleep(20)
+    }
+}
+
+CloseClips(*) {
+    open := []
+    for hwnd, c in clips {
+        open.Push(hwnd)
+    }
+    for hwnd in open {
+        CloseClip(hwnd)
+    }
+}

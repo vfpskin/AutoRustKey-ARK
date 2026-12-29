@@ -1,0 +1,13 @@
+#ArkUI "arkui_demo.arkui"
+
+clicks := 0
+
+OnClick(ctrl, event) {
+    global clicks
+    clicks += 1
+    ArkUI["message"].Text := "Clicks: " . clicks
+}
+
+OnClose(gui, event) {
+    ExitApp()
+}

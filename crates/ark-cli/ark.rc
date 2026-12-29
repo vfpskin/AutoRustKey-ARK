@@ -1,0 +1,46 @@
+// Recurso de Windows de `ark.exe`: el icono oficial y la ficha de version que
+// sale en Propiedades del archivo y en el desinstalador.
+//
+// Lo compila `build.rs` con el `rc.exe` del Windows SDK y se lo pasa al enlazador
+// como un `.res` mas. **Si cambia la version en `Cargo.toml`, cambiala aqui
+// tambien**: `rc.exe` no lee `Cargo.toml`.
+//
+//   icono   -> ..\..\imgs\ico\AutoRustKey.ico   (el id 1 es el que usa Windows)
+//   version -> 0.3.0
+
+#pragma code_page(65001)
+
+1 ICON "..\\..\\imgs\\ico\\AutoRustKey.ico"
+
+// Common Controls v6 para los controles nativos de Gui() (RT_MANIFEST = 24).
+1 24 "ark.manifest"
+
+1 VERSIONINFO
+FILEVERSION     0,3,0,0
+PRODUCTVERSION  0,3,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // 0407 = espanol (Espana), 04b0 = Unicode
+        BLOCK "040704b0"
+        BEGIN
+            VALUE "CompanyName",      "AutoRustKey"
+            VALUE "FileDescription",  "AutoRustKey - interprete de AutoHotkey v2 en Rust"
+            VALUE "FileVersion",      "0.3.0.0"
+            VALUE "InternalName",     "ark"
+            VALUE "LegalCopyright",   "AutoRustKey"
+            VALUE "OriginalFilename", "ark.exe"
+            VALUE "ProductName",      "AutoRustKey"
+            VALUE "ProductVersion",   "0.3.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x407, 1200
+    END
+END

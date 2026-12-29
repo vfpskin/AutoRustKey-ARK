@@ -1,0 +1,348 @@
+Any :
+ __Init C1,1=
+ Base G1,1=ObjGetBase S2,2=ObjSetBase
+ GetMethod C1,3=GetMethod
+ HasBase C2,2=HasBase
+ HasMethod C1,3=HasMethod
+ HasProp C2,2=HasProp
+Array : Object
+ __Enum C1,2
+ __Item G2,2 S3,3
+ __New C1,1*
+ Capacity G1,1 S2,2
+ Clone C1,1
+ Delete C2,2
+ Get C2,3
+ Has C2,2
+ InsertAt C2,2*
+ Length G1,1 S2,2
+ Pop C1,1
+ Push C1,1*
+ RemoveAt C2,3
+ static Call C1,1*
+Buffer : Object
+ __New C1,3
+ Ptr G1,1
+ Size G1,1 S2,2
+ static Call C1,1*
+Class : Object
+ClipboardAll : Buffer
+ __New C1,3
+ static Call C1,1*
+Closure : Func
+ComObjArray : ComValue
+ __Enum C1,2
+ __Item G1,1* S2,2*
+ Clone C1,1
+ MaxIndex C1,2
+ MinIndex C1,2
+ static Call C3,10
+ComObject : ComValue
+ static Call C2,3
+ComValue : Any
+ Ptr G1,1 S2,2
+ static Call C3,4
+ComValueRef : ComValue
+ __Item G1,1 S2,2
+Enumerator : Func
+Error : Object
+ __New C1,4
+Float : Number
+ static Call C2,2
+Func : Object
+ Bind C1,1*
+ Call C1,1*
+ IsBuiltIn G1,1
+ IsByRef C1,1*
+ IsOptional C1,1*
+ IsVariadic G1,1
+ MaxParams G1,1
+ MinParams G1,1
+ Name G1,1
+BoundFunc : Func
+Gui : Object
+ __Enum C1,2
+ __Item G2,2
+ __New C1,4
+ Add C2,4
+ AddActiveX C1,3
+ AddButton C1,3
+ AddCheckBox C1,3
+ AddComboBox C1,3
+ AddCustom C1,3
+ AddDateTime C1,3
+ AddDDL C1,3
+ AddDropDownList C1,3
+ AddEdit C1,3
+ AddGroupBox C1,3
+ AddHotkey C1,3
+ AddLink C1,3
+ AddListBox C1,3
+ AddListView C1,3
+ AddMonthCal C1,3
+ AddPic C1,3
+ AddPicture C1,3
+ AddProgress C1,3
+ AddRadio C1,3
+ AddSlider C1,3
+ AddStatusBar C1,3
+ AddTab C1,3
+ AddTab2 C1,3
+ AddTab3 C1,3
+ AddText C1,3
+ AddTreeView C1,3
+ AddUpDown C1,3
+ BackColor G1,1 S2,2
+ Destroy C1,1
+ Flash C1,2
+ FocusedCtrl G1,1
+ GetClientPos C1,5
+ GetPos C1,5
+ Hide C1,1
+ Hwnd G1,1
+ MarginX G1,1 S2,2
+ MarginY G1,1 S2,2
+ Maximize C1,1
+ MenuBar G1,1 S2,2
+ Minimize C1,1
+ Move C1,5
+ Name G1,1 S2,2
+ OnEvent C3,4
+ Opt C2,2
+ Restore C1,1
+ SetFont C1,3
+ Show C1,2
+ Submit C1,2
+ Title G1,1 S2,2
+ static ActiveX C1,1*= G1,1=
+ static Button C1,1*= G1,1=
+ static Call C1,1*
+ static CheckBox C1,1*= G1,1=
+ static ComboBox C1,1*= G1,1=
+ static Control C1,1*= G1,1=
+ static Custom C1,1*= G1,1=
+ static DateTime C1,1*= G1,1=
+ static DDL C1,1*= G1,1=
+ static Edit C1,1*= G1,1=
+ static GroupBox C1,1*= G1,1=
+ static Hotkey C1,1*= G1,1=
+ static Link C1,1*= G1,1=
+ static List C1,1*= G1,1=
+ static ListBox C1,1*= G1,1=
+ static ListView C1,1*= G1,1=
+ static MonthCal C1,1*= G1,1=
+ static Pic C1,1*= G1,1=
+ static Progress C1,1*= G1,1=
+ static Radio C1,1*= G1,1=
+ static Slider C1,1*= G1,1=
+ static StatusBar C1,1*= G1,1=
+ static Tab C1,1*= G1,1=
+ static Text C1,1*= G1,1=
+ static TreeView C1,1*= G1,1=
+ static UpDown C1,1*= G1,1=
+IndexError : ValueError
+InputHook : Object
+ __New C1,4
+ BackspaceIsUndo G1,1 S2,2
+ CaseSensitive G1,1 S2,2
+ EndKey G1,1
+ EndMods G1,1
+ EndReason G1,1
+ FindAnywhere G1,1 S2,2
+ InProgress G1,1
+ Input G1,1
+ KeyOpt C3,3
+ Match G1,1
+ MinSendLevel G1,1 S2,2
+ NotifyNonText G1,1 S2,2
+ OnChar G1,1 S2,2
+ OnEnd G1,1 S2,2
+ OnKeyDown G1,1 S2,2
+ OnKeyUp G1,1 S2,2
+ Start C1,1
+ Stop C1,1
+ Timeout G1,1 S2,2
+ VisibleNonText G1,1 S2,2
+ VisibleText G1,1 S2,2
+ Wait C1,2
+ static Call C1,1*
+Integer : Number
+ static Call C2,2
+MemberError : UnsetError
+MemoryError : Error
+Menu : Object
+ Add C1,4
+ AddStandard C1,1
+ Check C2,2
+ ClickCount G1,1 S2,2
+ Default G1,1 S2,2
+ Delete C1,2
+ Disable C2,2
+ Enable C2,2
+ Handle G1,1
+ Insert C1,5
+ Rename C2,3
+ SetColor C1,3
+ SetIcon C3,5
+ Show C1,3
+ ToggleCheck C2,2
+ ToggleEnable C2,2
+ Uncheck C2,2
+ static Call C1,1*
+MenuBar : Menu
+ static Call C1,1*
+MethodError : MemberError
+Map : Object
+ __Enum C1,2
+ __Item G2,2 S3,3
+ __New C1,1*
+ Capacity G1,1 S2,2
+ CaseSense G1,1 S2,2
+ Clear C1,1
+ Clone C1,1
+ Count G1,1
+ Delete C2,2
+ Get C2,3
+ Has C2,2
+ Set C1,1*
+ static Call C1,1*
+Number : Primitive
+ static Call C2,2
+Object : Any
+ Clone C1,1
+ DefineProp C3,3
+ DeleteProp C2,2
+ GetOwnPropDesc C2,2
+ HasOwnProp C2,2
+ OwnProps C1,1
+ static Call C1,1*
+OSError : Error
+ __New C1,4
+Primitive : Any
+PropertyError : MemberError
+RegExMatchInfo : Object
+ __Enum C1,2
+ __Get C3,3
+ __Item G1,2
+ Count G1,1
+ Len C1,2 G1,2
+ Mark G1,1
+ Name C2,2 G2,2
+ Pos C1,2 G1,2
+String : Primitive
+ static Call C2,2
+TargetError : Error
+TimeoutError : Error
+TypeError : Error
+UnsetError : Error
+UnsetItemError : UnsetError
+ValueError : Error
+VarRef : Any
+ZeroDivisionError : Error
+File : Object
+ AtEOF G1,1
+ Close C1,1
+ Encoding G1,1 S2,2
+ Handle G1,1
+ Length G1,1 S2,2
+ Pos G1,1 S2,2
+ RawRead C2,3
+ RawWrite C2,3
+ Read C1,2
+ ReadChar C1,1
+ ReadDouble C1,1
+ ReadFloat C1,1
+ ReadInt C1,1
+ ReadInt64 C1,1
+ ReadLine C1,1
+ ReadShort C1,1
+ ReadUChar C1,1
+ ReadUInt C1,1
+ ReadUShort C1,1
+ Seek C2,3
+ Write C2,2
+ WriteChar C2,2
+ WriteDouble C2,2
+ WriteFloat C2,2
+ WriteInt C2,2
+ WriteInt64 C2,2
+ WriteLine C1,2
+ WriteShort C2,2
+ WriteUChar C2,2
+ WriteUInt C2,2
+ WriteUShort C2,2
+Gui.ActiveX : Gui.Control
+Gui.Button : Gui.Control
+Gui.CheckBox : Gui.Control
+Gui.ComboBox : Gui.List
+Gui.Control : Object
+ ClassNN G1,1
+ Enabled G1,1 S2,2
+ Focus C1,1
+ Focused G1,1
+ GetPos C1,5
+ Gui G1,1
+ Hwnd G1,1
+ Move C1,5
+ Name G1,1 S2,2
+ OnCommand C3,4
+ OnEvent C3,4
+ OnNotify C3,4
+ Opt C2,2
+ Redraw C1,1
+ SetFont C1,3
+ Text G1,1 S2,2
+ Type G1,1
+ Value G1,1 S2,2
+ Visible G1,1 S2,2
+Gui.Custom : Gui.Control
+Gui.DateTime : Gui.Control
+ SetFormat C1,2
+Gui.DDL : Gui.List
+Gui.Edit : Gui.Control
+Gui.GroupBox : Gui.Control
+Gui.Hotkey : Gui.Control
+Gui.Link : Gui.Control
+Gui.List : Gui.Control
+ Add C2,2
+ Choose C2,2
+ Delete C1,2
+Gui.ListBox : Gui.List
+Gui.ListView : Gui.Control
+ Add C1,2*
+ Delete C1,2
+ DeleteCol C2,2
+ GetCount C1,2
+ GetNext C1,3
+ GetText C2,3
+ Insert C2,3*
+ InsertCol C1,4
+ Modify C2,3*
+ ModifyCol C1,4
+ SetImageList C2,3
+Gui.MonthCal : Gui.Control
+Gui.Pic : Gui.Control
+Gui.Progress : Gui.Control
+Gui.Radio : Gui.Control
+Gui.Slider : Gui.Control
+Gui.StatusBar : Gui.Control
+ SetIcon C2,4
+ SetParts C1,1*
+ SetText C2,4
+Gui.Tab : Gui.List
+ UseTab C1,3
+Gui.Text : Gui.Control
+Gui.TreeView : Gui.Control
+ Add C2,4
+ Delete C1,2
+ Get C3,3
+ GetChild C2,2
+ GetCount C1,1
+ GetNext C1,3
+ GetParent C2,2
+ GetPrev C2,2
+ GetSelection C1,1
+ GetText C2,2
+ Modify C2,4
+ SetImageList C2,3
+Gui.UpDown : Gui.Control

@@ -1,0 +1,44 @@
+; examples/ahkv2_gui_compat.ark  (antes .ahk; renombrado el 7-nov-2026)
+;
+; Script de prueba de compatibilidad GUI con AutoHotkey v2.
+; Deriva de C:\Program Files\AutoHotkey\UX\WindowSpy.ahk (script OFICIAL de AHK v2),
+; conservando su estilo de definicion de elementos de GUI.
+;
+; Usa EXCLUSIVAMENTE sintaxis nativa AHK v2: Gui(), g.Add(), g.OnEvent(),
+; la propiedad .Value y opciones de control. Ninguna funcion
+; GuiCreate/GuiAdd propia de AutoRustKey.
+;
+;   .\target\debug\ark.exe --check examples\ahkv2_gui_compat.ark
+;   .\target\debug\ark.exe --console examples\ahkv2_gui_compat.ark
+;   powershell -ExecutionPolicy Bypass -File tools\test_ahkv2_gui_compat.ps1
+;
+; El arnes tools\test_ahkv2_gui_compat.ps1 ejecuta caso por caso la matriz de
+; compatibilidad y vuelca los resultados en docs\COMPATIBILIDAD_GUI_AHKV2.md.
+;
+
+
+g := Gui("", "AHK v2 GUI compatibility")
+g.OnEvent("Close", OnClose)
+
+g.Add("Text", "x20 y18 w480 h24", "Window Title, Class and Process:")
+chk := g.Add("Checkbox", "x20 y48 w200 h24 vFollowMouse", "Follow Mouse")
+chk.Value := 1
+name := g.Add("Edit", "x20 y80 w300 h28 vName", "texto inicial")
+btn := g.Add("Button", "x330 y80 w150 h28", "Aceptar")
+btn.OnEvent("Click", OnAceptar)
+lbl := g.Add("Text", "x20 y118 w480 h24", "Listo")
+g.Add("Progress", "x20 y150 w300 h12")
+g.Add("Slider", "x20 y174 w300 h24")
+g.Add("ListBox", "x20 y210 w300 h70", ["uno", "dos", "tres"])
+g.Add("Tab", "x20 y292 w300 h26", ["General", "Avanzado"])
+
+g.Show("w520 h360")
+g.Wait()
+
+OnAceptar(ctrl, event) {
+    lbl.Value := "Valor: " . name.Value
+}
+
+OnClose(gui, *) {
+    ExitApp
+}

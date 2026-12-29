@@ -1,0 +1,72 @@
+name: CI
+
+# ARK is pure Win32/GDI+ FFI: it only builds and runs on Windows.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (stable, x64)
+    runs-on: windows-latest
+    env:
+      ARK_SQLITE_DLL: ${{ github.workspace }}\vendor\sqlite3.dll
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit tests
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release
+      - name: Value tests
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\test_valores.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  # What the installers ship: Tier 3 targets whose std runs on Windows 7. There is
+  # no prebuilt std for them, hence nightly and -Z build-std.
+  payload:
+    name: Installer payload (${{ matrix.arch }}, Windows 7)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: x86_64-win7-windows-msvc, sqlite: sqlite3.dll }
+          - { arch: x86, target: i686-win7-windows-msvc, sqlite: sqlite3-x86.dll }
+    env:
+      ARK_SQLITE_DLL: ${{ github.workspace }}\vendor\${{ matrix.sqlite }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Unit tests
+        run: cargo test --workspace --target ${{ matrix.target }} -Z build-std=std,panic_abort
+      - name: Build release
+        run: cargo build --release --target ${{ matrix.target }} -Z build-std=std,panic_abort
+      - name: The .exe has the right architecture and only Windows 7 APIs
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\check_pe.ps1 `
+              -Path "target\${{ matrix.target }}\release\ark.exe" -ExpectArch ${{ matrix.arch }} -RequireWin7
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Installer files match the sources
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build_installer.ps1 -SkipBuild -StageOnly -Arch ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\verify_payload.ps1 -Arch ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

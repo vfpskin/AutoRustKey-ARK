@@ -1,0 +1,23 @@
+/target
+/installer/staging
+/dist
+*.log
+/ark_*.png
+probe_print.png
+# Bases de datos de ejemplo generadas por los demos SQLite en cada arranque
+# (extension estandar de SQLite: .db)
+examples/demos/sample_db.db
+examples/demos/club_socios.db
+examples/demos/inventario.db
+# Restos de versiones anteriores con la extension .sqlite3 (no se vuelven a crear)
+examples/demos/*.sqlite3
+# Archivos de salida de las sondas headless
+target/probe_*.txt
+target/probe_*.db
+target/probe_*.sqlite3
+# Marca que escribe tools/probe_menubar.ark al dispararse el handler
+tools/probe_menubar_hit.txt
+# Archivos comprimidos de origen de las DLL: el payload usa vendor/sqlite3.dll
+# (x64), vendor/sqlite3-x86.dll (Win32) y vendor/sqlite3.def; los zip solo son
+# el artefacto de descarga de cada arquitectura.
+vendor/sqlite-dll*.zip

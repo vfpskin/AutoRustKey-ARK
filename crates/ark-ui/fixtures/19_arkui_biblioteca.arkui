@@ -1,0 +1,455 @@
+arkui 3
+
+designer {
+  grid-step: 10
+}
+
+window {
+  title: "AutoRustKey - Biblioteca de ejemplo (.arkui + SQLite)"
+  width: 1040
+  height: 700
+  theme: dark
+  min-width: 900
+  min-height: 610
+  on.close: OnClose
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+  margin: 0
+  stack vertical app {
+    spacing: 12
+    padding: 18
+    margin: 0
+    width: fill
+    height: fill
+    class: app_shell
+    stack horizontal hero {
+      spacing: 12
+      padding: 10
+      margin: 0
+      width: fill
+      height: 58
+      class: hero
+
+      control text title {
+        text: "Biblioteca de ejemplo"
+        width: fill
+        height: 30
+        margin: 0
+        class: title
+      }
+
+      control text badge {
+        text: "ARKUI + ARK + SQLITE"
+        width: 205
+        height: 24
+        margin: 0
+        class: badge
+      }
+    }
+
+    control text subtitle {
+      text: "Interfaz declarativa, eventos en el script y datos persistentes en una base SQLite local."
+      width: fill
+      height: 24
+      margin: 0
+      class: muted
+    }
+    stack horizontal toolbar {
+      spacing: 8
+      padding: 8
+      margin: 0
+      width: fill
+      height: 46
+      class: toolbar
+
+      control text category_label {
+        text: "Categoría"
+        width: 72
+        height: 24
+        margin: 0
+        class: label
+      }
+
+      control combobox category {
+        text: "Todas|Programación|Diseño|Datos"
+        width: 20%
+        height: 30
+        margin: 0
+        class: input
+        on.change: OnCategoryChange
+      }
+
+      control edit search {
+        text: ""
+        width: fill
+        height: 30
+        margin: 0
+        class: input
+      }
+
+      control button apply {
+        text: "Buscar"
+        width: 124
+        height: 32
+        margin: 0
+        class: primary
+        on.click: OnApplyFilter
+      }
+
+      control button open_new_book {
+        text: "Nuevo libro"
+        width: 112
+        height: 32
+        margin: 0
+        class: secondary
+        on.click: OnOpenNewBookPanel
+      }
+
+      control button open_summary {
+        text: "Resumen"
+        width: 96
+        height: 32
+        margin: 0
+        class: secondary
+        on.click: OnOpenSummaryPanel
+      }
+    }
+    stack horizontal content {
+      spacing: 12
+      padding: 8
+      margin: 0
+      width: fill
+      height: fill
+      stack vertical sidebar {
+        spacing: 10
+        padding: 14
+        margin: 0
+        width: 30%
+        height: fill
+        class: sidebar
+
+        control text summary_heading {
+          text: "ACCIONES"
+          width: fill
+          height: 24
+          margin: 0
+          class: section
+        }
+
+        control text explanation {
+          text: "Los botones ejecutan funciones del .ark:\nconsultan SQLite y actualizan el\nListView declarado en el .arkui."
+          width: fill
+          height: 72
+          margin: 0
+          class: muted
+        }
+
+        control button add_sample {
+          text: "Agregar registro"
+          width: fill
+          height: 38
+          margin: 0
+          class: primary
+          on.click: OnAddSample
+        }
+
+        control button delete_selected {
+          text: "Borrar seleccionado"
+          width: fill
+          height: 38
+          margin: 0
+          class: secondary
+          on.click: OnDeleteSelected
+        }
+
+        control text skin_heading {
+          text: "APARIENCIA"
+          width: fill
+          height: 24
+          margin: 0
+          class: section
+        }
+
+        control text skin_label {
+          text: "Skin (se aplica en caliente)"
+          width: fill
+          height: 20
+          margin: 0
+          class: muted
+        }
+
+        control combobox skin {
+          text: "Pizarra|Océano|Salvia|Arena"
+          width: fill
+          height: 32
+          margin: 0
+          class: input
+          on.change: OnSkinChange
+        }
+
+        control text database_note {
+          text: "Datos en carpeta local del usuario.\nLa base permanece entre sesiones."
+          width: fill
+          height: 78
+          margin: 0
+          class: note
+        }
+
+        control text text1 {
+          text: ""
+          width: auto
+          height: fill
+          margin: 0
+        }
+
+        control text text2 {
+          text: "Texto de Control..."
+          width: auto
+          height: auto
+          margin: 0
+        }
+      }
+      stack vertical table_panel {
+        spacing: 10
+        padding: 14
+        margin: 0
+        width: fill
+        height: fill
+        class: table_panel
+        stack horizontal table_heading {
+          spacing: 8
+          padding: 8
+          margin: 0
+          width: fill
+          height: 44
+          class: table_heading
+
+          control text books_label {
+            text: "CATÁLOGO DE LECTURAS"
+            width: fill
+            height: 24
+            margin: 0
+            class: section
+          }
+
+          control button refresh {
+            text: "Recargar"
+            width: 112
+            height: 38
+            margin: 0
+            class: secondary
+            on.click: OnApplyFilter
+          }
+        }
+
+        control listview books {
+          text: "ID|Título|Autor|Categoría|Año"
+          width: fill
+          height: fill
+          margin: 0
+          class: data_grid
+          on.doubleclick: OnShowDetails
+        }
+
+        control text status {
+          text: "Preparando la base de datos..."
+          width: fill
+          height: 30
+          margin: 0
+          class: status
+        }
+      }
+    }
+  }
+}
+
+; Paneles flotantes: se declaran aqui, sin coordenadas en el .ark.
+; `position: center` se resuelve en el hilo de la GUI al Show(), tambien
+; con la ventana maximizada. `dismiss` cierra el panel al clicar fuera.
+panel new_book {
+  width: 430
+  height: 380
+  position: center
+  radius: 14
+  dismiss: true
+  visible: false
+  follow-window: true
+  class: dialog
+  on.close: OnCancelNewBook
+
+  stack vertical new_book_body {
+    spacing: 6
+    padding: 18
+
+    control text new_book_title {
+      text: "Agregar un libro"
+      width: fill
+      height: 30
+      margin: 0
+      class: title
+    }
+
+    control text label_book_title {
+      text: "Título"
+      width: fill
+      height: 20
+      margin: 0
+      class: label
+    }
+
+    control edit book_title {
+      text: ""
+      width: fill
+      height: 34
+      margin: 0
+      class: input
+    }
+
+    control text label_book_author {
+      text: "Autor"
+      width: fill
+      height: 20
+      margin: 0
+      class: label
+    }
+
+    control edit book_author {
+      text: ""
+      width: fill
+      height: 34
+      margin: 0
+      class: input
+    }
+
+    control text label_book_category {
+      text: "Categoría"
+      width: fill
+      height: 20
+      margin: 0
+      class: label
+    }
+
+    control combobox book_category {
+      text: "Programación|Diseño|Datos"
+      width: fill
+      height: 32
+      margin: 0
+      class: input
+    }
+
+    control text label_book_year {
+      text: "Año"
+      width: fill
+      height: 20
+      margin: 0
+      class: label
+    }
+
+    control edit book_year {
+      text: "2026"
+      width: fill
+      height: 34
+      margin: 0
+      class: input
+    }
+
+    stack horizontal new_book_actions {
+      spacing: 14
+      width: fill
+      height: 34
+
+      control text new_book_actions_spacer {
+        text: ""
+        width: fill
+        height: 1
+        margin: 0
+      }
+
+      control button cancel_new_book {
+        text: "Cancelar"
+        width: 104
+        height: 34
+        margin: 0
+        class: secondary
+        on.click: OnCancelNewBook
+      }
+
+      control button save_new_book {
+        text: "Guardar"
+        width: 112
+        height: 34
+        margin: 0
+        class: primary
+        on.click: OnSaveNewBook
+      }
+    }
+  }
+}
+
+panel summary {
+  width: 400
+  height: 320
+  position: center
+  radius: 14
+  dismiss: true
+  visible: false
+  follow-window: true
+  class: dialog
+  on.close: OnCloseSummaryPanel
+
+  stack vertical summary_body {
+    spacing: 8
+    padding: 16
+
+    control text summary_title {
+      text: "Resumen de biblioteca"
+      width: fill
+      height: 30
+      margin: 0
+      class: title
+    }
+
+    control text summary_total {
+      text: ""
+      width: fill
+      height: 22
+      margin: 0
+      class: muted
+    }
+
+    control listview summary_list {
+      text: "Categoría|Libros"
+      width: fill
+      height: fill
+      margin: 0
+      class: data_grid
+    }
+
+    stack horizontal summary_actions {
+      spacing: 8
+      width: fill
+      height: 34
+
+      control text summary_actions_spacer {
+        text: ""
+        width: fill
+        height: 1
+        margin: 0
+      }
+
+      control button close_summary {
+        text: "Cerrar"
+        width: 112
+        height: 34
+        margin: 0
+        class: secondary
+        on.click: OnCloseSummaryPanel
+      }
+    }
+  }
+}

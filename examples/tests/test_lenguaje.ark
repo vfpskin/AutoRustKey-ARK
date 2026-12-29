@@ -1,0 +1,208 @@
+; Tests del lenguaje para `ark --test examples\tests`.
+; Cada funcion Test_* es un test: pasa si termina sin error.
+; Assert(cond, msg) y AssertEq(real, esperado, msg) fallan con un Error.
+
+Duplicar(n) {
+    return n * 2
+}
+
+Test_Aritmetica() {
+    AssertEq(Duplicar(21), 42)
+    AssertEq(7 // 2, 3, "division entera")
+    Assert(10 > 3)
+}
+
+Test_Cadenas() {
+    AssertEq(StrUpper("ark"), "ARK")
+    AssertEq(SubStr("AutoRustKey", 5, 4), "Rust")
+    AssertEq(StrSplit("a,b,c", ",").Length, 3)
+}
+
+HacerContador() {
+    c := 0
+    return () => c := c + 1
+}
+
+Test_Closures() {
+    sumar := HacerContador()
+    sumar()
+    AssertEq(sumar(), 2, "la closure guarda su estado")
+    otro := HacerContador()
+    AssertEq(otro(), 1, "cada closure tiene su copia")
+}
+
+Test_AsignarEnArgumentos() {
+    AssertEq(Max(m := 4, 2), 4)
+    AssertEq(m, 4)
+}
+
+Test_Errores() {
+    try {
+        throw ValueError("malo")
+    } catch ValueError as e {
+        AssertEq(e.Message, "malo")
+        return
+    }
+    Assert(false, "no se capturo el error")
+}
+
+; --- Operadores de bits, potencia y precedencia de AHK v2 ---
+Test_Operadores() {
+    AssertEq(0x1 | 0x10 | 0x200, 529)
+    AssertEq(0xFF3456 >> 16 & 0xFF, 255)
+    AssertEq((0xFF0012 & 0xFF) << 16 | 0xFF0012 & 0xFF00 | 0xFF0012 >> 16, 0x1200FF)
+    AssertEq(0xFFFE << 48 >> 48, -2)
+    AssertEq(5 ^ 1, 4)
+    AssertEq(~0xF0F, -3856)
+    AssertEq(-2 ** 2, -4)
+    AssertEq(2 ** 3 ** 2, 512)
+    AssertEq(16 ** 0.5, 4.0)
+    AssertEq("a" 1 + 2, "a3")
+    AssertEq("w" 4 * 2 " h" 3 - 1, "w8 h2")
+    AssertEq(1 + 2 = 3, true)
+    n := 6, n |= 1, n <<= 2, n //= 5
+    AssertEq(n, 5)
+    n **= 2, n &= 0xF
+    AssertEq(n, 9)
+    err := 0
+    try
+        x := 1 << 64
+    catch
+        err += 1
+    try
+        x := 1.5 & 1
+    catch
+        err += 1
+    try
+        x := 0 ** -1
+    catch
+        err += 1
+    AssertEq(err, 3)
+}
+
+Test_AsignacionEnExpresion() {
+    a := b := c := 4
+    AssertEq(a + b + c, 12)
+    if !d := 0
+        a := 1
+    AssertEq(a d, "10")
+    o := {p: 0}
+    o.p := o.q := 7
+    AssertEq(o.p + o.q, 14)
+    (a = 1) ? b := "si" : b := "no"
+    AssertEq(b, "si")
+    (a = 2) ? b := "si" : b := "no"
+    AssertEq(b, "no")
+    (a = 1 && c := 9)
+    AssertEq(c, 9)
+    b := (c := 1, c + 1)
+    AssertEq(b, 2)
+    i := 0
+    Loop veces := 3
+        i += 1
+    AssertEq(i veces, "33")
+    SplitPath("C:\dir\x.txt", &nombre := "", &dir := "")
+    AssertEq(nombre dir, "x.txtC:\dir")
+    Ceder(&v := 5)
+    AssertEq(v, 6)
+    g := {14: 1, Check: {}}
+    g.Check.14 := 3
+    AssertEq(g.Check.14 ^ 1, 2)
+}
+Ceder(&x) {
+    x += 1
+}
+
+Test_Continuacion() {
+    s := "
+    (
+    uno "dos"
+      tres; no es comentario
+    /* ni esto */
+    )"
+    AssertEq(s, 'uno "dos"`n  tres; no es comentario`n/* ni esto */')
+    s := 'x(
+    (LTrim Join|
+        a`tb
+      it's
+    )' . "y"
+    AssertEq(s, "x(a`tb|it'sy")
+    s := "
+    (Comments Join
+    a ; fuera
+    ; fuera
+    b
+    )"
+    AssertEq(s, "ab")
+    linea := A_LineNumber
+    AssertEq(linea, 137)
+    n := 5
+    r := n > 3
+        ? "mayor"
+        : "menor"
+    AssertEq(r, "mayor")
+    r := Max(1 ; comentario
+        , 8
+
+        ; otro
+        , 3)
+    AssertEq(r, 8)
+    r := n > 3
+        and n < 4
+    AssertEq(r, false)
+}
+
+Class Escala {
+    Static Factor := 2
+    Static Doble(x, *) { ; con comentario
+        Return x * this.Factor
+    }
+    Triple(x := ")", y := '{') => x y
+}
+Test_Clase() {
+    AssertEq(Escala.Doble(4, 1, 2), 8)
+    AssertEq(Escala().Triple(), "){")
+}
+
+Test_Anidadas() {
+    base := 10
+    AssertEq(Sumar(1), 11)
+    base := 20
+    AssertEq(Sumar(1), 21)
+    AssertEq(Fact(5), 120)
+    f := Sumar
+    AssertEq(f.Call(2), 22)
+    AssertEq(Doble(4, "de", "mas"), 8)
+    return
+    Sumar(x) {
+        return Doble(base) // 2 + x
+    }
+    Fact(n) {
+        return n < 2 ? 1 : n * Fact(n - 1)
+    }
+    Doble(x, *) => x * 2
+}
+
+Test_Until() {
+    n := 0
+    Loop {
+        n += 1
+        If n = 2
+            Continue
+    } Until n >= 2 ; tambien despues de Continue
+    AssertEq(n, 2)
+    For x in [1, 2, 3]
+        n := x
+    Until x = 1
+    AssertEq(n, 1)
+    Assert(IsInteger("0x1F") and !IsInteger("1.5"))
+    Try Throw TimeoutError("tarde")
+    Catch TimeoutError as e
+        AssertEq(e.Message, "tarde")
+}
+
+Test_FlechaVariadica() {
+    primero := (a, *) => a
+    AssertEq(primero(7, 8, 9), 7)
+    AssertEq(primero(5), 5)
+}

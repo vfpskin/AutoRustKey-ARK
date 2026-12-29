@@ -1,0 +1,8 @@
+[package]
+name = "ark-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Raw Win32 FFI used by AutoRustKey (no external crates)."
+
+[dependencies]

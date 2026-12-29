@@ -1,0 +1,21 @@
+{
+  "name": "autorustkey",
+  "displayName": "AutoRustKey (.ark, .arkui, .arkskin)",
+  "description": "Resaltado de sintaxis para scripts ARK, interfaces ARKUI y skins.",
+  "version": "0.1.0",
+  "publisher": "autorustkey",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      { "id": "ark", "aliases": ["AutoRustKey", "ark"], "extensions": [".ark"], "configuration": "./language-configuration.json" },
+      { "id": "arkui", "aliases": ["ARKUI", "arkui"], "extensions": [".arkui"], "configuration": "./language-configuration-arkui.json" },
+      { "id": "arkskin", "aliases": ["ARK skin", "arkskin"], "extensions": [".arkskin"], "configuration": "./language-configuration-arkui.json" }
+    ],
+    "grammars": [
+      { "language": "ark", "scopeName": "source.ark", "path": "./syntaxes/ark.tmLanguage.json" },
+      { "language": "arkui", "scopeName": "source.arkui", "path": "./syntaxes/arkui.tmLanguage.json" },
+      { "language": "arkskin", "scopeName": "source.arkskin", "path": "./syntaxes/arkskin.tmLanguage.json" }
+    ]
+  }
+}

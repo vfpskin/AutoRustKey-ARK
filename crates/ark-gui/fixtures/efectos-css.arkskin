@@ -1,0 +1,240 @@
+/* Efectos CSS: cada clase es un efecto, con los nombres de Hover.css.
+   `transition` va en el estado normal (asi anima al entrar y al salir) y el
+   cambio, en `:hover`. `::before` y `::after` son cajas extra que se dibujan
+   entre el fondo y el texto. */
+window { background: #F4F5F8; }
+
+button {
+    background: #E1E4EA;  color: #4A5160;  border-width: 0;
+    radius: 0;  shadow: none;  font-size: 12;
+}
+button:hover { background: #E1E4EA; }
+.seccion { color: #8A91A0;  font-size: 12;  font-weight: bold; }
+.estado  { color: #6B7280;  font-size: 13; }
+
+/* === 2D ================================================================== */
+.grow { transition: transform 300ms; }
+.grow:hover { transform: scale(1.1); }
+.shrink { transition: transform 300ms; }
+.shrink:hover { transform: scale(0.9); }
+@keyframes pulse { 25% { transform: scale(1.1); } 75% { transform: scale(0.9); } }
+.pulse:hover { animation: pulse 1s linear infinite; }
+@keyframes pulse-grow { to { transform: scale(1.1); } }
+.pulse-grow:hover { animation: pulse-grow 300ms linear infinite alternate; }
+@keyframes pulse-shrink { to { transform: scale(0.9); } }
+.pulse-shrink:hover { animation: pulse-shrink 300ms linear infinite alternate; }
+@keyframes push { 50% { transform: scale(0.8); } 100% { transform: scale(1); } }
+.push:hover { animation: push 300ms linear; }
+@keyframes pop { 50% { transform: scale(1.2); } }
+.pop:hover { animation: pop 300ms linear; }
+/* la curva se pasa de largo y vuelve */
+.bounce-in, .bounce-out { transition: transform 500ms; }
+.bounce-in:hover { transform: scale(1.2);  transition-timing-function: cubic-bezier(0.47, 2.02, 0.31, -0.36); }
+.bounce-out:hover { transform: scale(0.8);  transition-timing-function: cubic-bezier(0.47, 2.02, 0.31, -0.36); }
+.rotate { transition: transform 300ms; }
+.rotate:hover { transform: rotate(4deg); }
+.grow-rotate { transition: transform 300ms; }
+.grow-rotate:hover { transform: scale(1.1) rotate(4deg); }
+.float { transition: transform 300ms ease-out; }
+.float:hover { transform: translateY(-8px); }
+.sink { transition: transform 300ms ease-out; }
+.sink:hover { transform: translateY(8px); }
+/* dos animaciones: llegar al lugar y despues mecerse */
+@keyframes bob-llega { to { transform: translateY(-8px); } }
+@keyframes bob { from { transform: translateY(-8px); } to { transform: translateY(-4px); } }
+.bob:hover { animation: bob-llega 300ms ease-out forwards, bob 750ms ease-in-out 300ms infinite alternate; }
+@keyframes hang-llega { to { transform: translateY(8px); } }
+@keyframes hang { from { transform: translateY(8px); } to { transform: translateY(4px); } }
+.hang:hover { animation: hang-llega 300ms ease-out forwards, hang 750ms ease-in-out 300ms infinite alternate; }
+.skew { transition: transform 300ms; }
+.skew:hover { transform: skew(-10deg); }
+.skew-forward { transition: transform 300ms; }
+.skew-forward:hover { transform: skew(-10deg); }
+.skew-backward { transition: transform 300ms; }
+.skew-backward:hover { transform: skew(10deg); }
+.skew-forward, .skew-backward { transform-origin: 0 100%; }
+@keyframes wobble-horizontal { 17% { transform: translateX(8px); } 33% { transform: translateX(-6px); } 50% { transform: translateX(4px); } 67% { transform: translateX(-2px); } 83% { transform: translateX(1px); } }
+.wobble-horizontal:hover { animation: wobble-horizontal 1s ease-in-out; }
+@keyframes wobble-vertical { 17% { transform: translateY(8px); } 33% { transform: translateY(-6px); } 50% { transform: translateY(4px); } 67% { transform: translateY(-2px); } 83% { transform: translateY(1px); } }
+.wobble-vertical:hover { animation: wobble-vertical 1s ease-in-out; }
+@keyframes wobble-to-bottom-right { 17% { transform: translate(8px, 8px); } 33% { transform: translate(-6px, -6px); } 50% { transform: translate(4px, 4px); } 67% { transform: translate(-2px, -2px); } 83% { transform: translate(1px, 1px); } }
+.wobble-to-bottom-right:hover { animation: wobble-to-bottom-right 1s ease-in-out; }
+@keyframes wobble-to-top-right { 17% { transform: translate(8px, -8px); } 33% { transform: translate(-6px, 6px); } 50% { transform: translate(4px, -4px); } 67% { transform: translate(-2px, 2px); } 83% { transform: translate(1px, -1px); } }
+.wobble-to-top-right:hover { animation: wobble-to-top-right 1s ease-in-out; }
+@keyframes wobble-top { 17% { transform: skew(12.0deg); } 33% { transform: skew(-9.0deg); } 50% { transform: skew(6.0deg); } 67% { transform: skew(-3.0deg); } 83% { transform: skew(1.5deg); } }
+.wobble-top:hover { animation: wobble-top 1s ease-in-out;  transform-origin: 0 100%; }
+@keyframes wobble-bottom { 17% { transform: skew(12.0deg); } 33% { transform: skew(-9.0deg); } 50% { transform: skew(6.0deg); } 67% { transform: skew(-3.0deg); } 83% { transform: skew(1.5deg); } }
+.wobble-bottom:hover { animation: wobble-bottom 1s ease-in-out;  transform-origin: 100% 0; }
+@keyframes wobble-skew { 17% { transform: skew(12.0deg); } 33% { transform: skew(-9.0deg); } 50% { transform: skew(6.0deg); } 67% { transform: skew(-3.0deg); } 83% { transform: skew(1.5deg); } }
+.wobble-skew:hover { animation: wobble-skew 1s ease-in-out; }
+@keyframes buzz { 50% { transform: translateX(3px) rotate(2deg); } 100% { transform: translateX(-3px) rotate(-2deg); } }
+.buzz:hover { animation: buzz 150ms linear infinite; }
+@keyframes buzz-out {
+    10%, 30% { transform: translateX(3px) rotate(2deg); }
+    20%, 40% { transform: translateX(-3px) rotate(-2deg); }
+    50%, 70% { transform: translateX(2px) rotate(1deg); }
+    60%, 80% { transform: translateX(-2px) rotate(-1deg); }
+    90% { transform: translateX(1px); }
+}
+.buzz-out:hover { animation: buzz-out 750ms linear; }
+.forward { transition: transform 300ms; }
+.forward:hover { transform: translateX(8px); }
+.backward { transition: transform 300ms; }
+.backward:hover { transform: translateX(-8px); }
+
+/* === fondo =============================================================== */
+.fade { transition: background-color 300ms, color 300ms; }
+.fade:hover { background: #2098D1;  color: #FFFFFF; }
+@keyframes back-pulse { 50% { background: #7CC4E6; } }
+.back-pulse { transition: background-color 300ms, color 300ms; }
+.back-pulse:hover { background: #2098D1;  color: #FFFFFF;  animation: back-pulse 1s linear 300ms infinite; }
+/* una caja azul que crece desde un borde (transform-origin) */
+.sweep-to-right, .sweep-to-left, .sweep-to-bottom, .sweep-to-top, .bounce-to-right, .bounce-to-left, .bounce-to-bottom, .bounce-to-top { transition: color 300ms;  overflow: hidden; }
+.sweep-to-right:hover, .sweep-to-left:hover, .sweep-to-bottom:hover, .sweep-to-top:hover, .bounce-to-right:hover, .bounce-to-left:hover, .bounce-to-bottom:hover, .bounce-to-top:hover { color: #FFFFFF; }
+.sweep-to-right::before, .bounce-to-right::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #2098D1;  transform: scaleX(0);  transform-origin: 0 50%; }
+.sweep-to-left::before, .bounce-to-left::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #2098D1;  transform: scaleX(0);  transform-origin: 100% 50%; }
+.sweep-to-bottom::before, .bounce-to-bottom::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #2098D1;  transform: scaleY(0);  transform-origin: 50% 0; }
+.sweep-to-top::before, .bounce-to-top::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #2098D1;  transform: scaleY(0);  transform-origin: 50% 100%; }
+.sweep-to-right::before, .sweep-to-left::before, .sweep-to-bottom::before, .sweep-to-top::before { transition: transform 300ms ease-out; }
+.bounce-to-right::before, .bounce-to-left::before, .bounce-to-bottom::before, .bounce-to-top::before { transition: transform 500ms ease-out; }
+.sweep-to-right:hover::before, .sweep-to-left:hover::before, .sweep-to-bottom:hover::before, .sweep-to-top:hover::before { transform: scale(1); }
+.bounce-to-right:hover::before, .bounce-to-left:hover::before, .bounce-to-bottom:hover::before, .bounce-to-top:hover::before { transform: scale(1);  transition-timing-function: cubic-bezier(0.52, 1.64, 0.37, 0.66); }
+/* "out": la caja azul crece desde el centro; "in": la gris se achica y deja ver el azul */
+.radial-out, .rectangle-out, .shutter-out-horizontal, .shutter-out-vertical, .radial-in, .rectangle-in, .shutter-in-horizontal, .shutter-in-vertical { transition: color 300ms;  overflow: hidden; }
+.radial-out:hover, .rectangle-out:hover, .shutter-out-horizontal:hover, .shutter-out-vertical:hover, .radial-in:hover, .rectangle-in:hover, .shutter-in-horizontal:hover, .shutter-in-vertical:hover { color: #FFFFFF; }
+.radial-in, .rectangle-in, .shutter-in-horizontal, .shutter-in-vertical, .radial-in:hover, .rectangle-in:hover, .shutter-in-horizontal:hover, .shutter-in-vertical:hover { background: #2098D1; }
+.radial-out::before, .rectangle-out::before, .shutter-out-horizontal::before, .shutter-out-vertical::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #2098D1;  transition: transform 300ms ease-out; }
+.radial-in::before, .rectangle-in::before, .shutter-in-horizontal::before, .shutter-in-vertical::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  background: #E1E4EA;  transition: transform 300ms ease-out; }
+.radial-out::before, .radial-in::before { border-radius: 100%; }
+.radial-out::before { transform: scale(0); }
+.radial-out:hover::before { transform: scale(2); }
+.rectangle-out::before { transform: scale(0); }
+.rectangle-out:hover::before { transform: scale(1); }
+.shutter-out-horizontal::before { transform: scaleX(0); }
+.shutter-out-horizontal:hover::before { transform: scale(1); }
+.shutter-out-vertical::before { transform: scaleY(0); }
+.shutter-out-vertical:hover::before { transform: scale(1); }
+.radial-in::before { transform: scale(2); }
+.radial-in:hover::before { transform: scale(0); }
+.rectangle-in::before { transform: scale(1); }
+.rectangle-in:hover::before { transform: scale(0); }
+.shutter-in-horizontal::before { transform: scale(1); }
+.shutter-in-horizontal:hover::before { transform: scaleX(0); }
+.shutter-in-vertical::before { transform: scale(1); }
+.shutter-in-vertical:hover::before { transform: scaleY(0); }
+
+/* === borde =============================================================== */
+.border-fade { border: 4px solid #E1E4EA;  transition: border 300ms; }
+.border-fade:hover { border-color: #2098D1; }
+.hollow { border: 4px solid #E1E4EA;  transition: background-color 300ms; }
+.hollow:hover { background: #00E1E4EA; }
+.trim::before { content: "";  top: 4px;  right: 4px;  bottom: 4px;  left: 4px;  border: 3px solid #FFFFFF;  opacity: 0;  transition: opacity 300ms; }
+.trim:hover::before { opacity: 1; }
+@keyframes ripple-out { from { top: 0; right: 0; bottom: 0; left: 0; opacity: 1; } to { top: -10px; right: -10px; bottom: -10px; left: -10px; opacity: 0; } }
+@keyframes ripple-in { from { top: -10px; right: -10px; bottom: -10px; left: -10px; opacity: 0; } to { top: 0; right: 0; bottom: 0; left: 0; opacity: 1; } }
+.ripple-out::before, .ripple-in::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  border: 4px solid #2098D1;  opacity: 0; }
+.ripple-out:hover::before { animation: ripple-out 1s ease-out; }
+.ripple-in:hover::before { animation: ripple-in 1s ease-out; }
+.outline-out::before { content: "";  top: 0;  right: 0;  bottom: 0;  left: 0;  border: 3px solid #E1E4EA;  transition: all 300ms; }
+.outline-out:hover::before { top: -7px;  right: -7px;  bottom: -7px;  left: -7px; }
+.outline-in::before { content: "";  top: -14px;  right: -14px;  bottom: -14px;  left: -14px;  border: 3px solid #E1E4EA;  opacity: 0;  transition: all 300ms; }
+.outline-in:hover::before { top: -7px;  right: -7px;  bottom: -7px;  left: -7px;  opacity: 1; }
+.round-corners { transition: border-radius 300ms; }
+.round-corners:hover { border-radius: 16px; }
+.reveal { overflow: hidden; }
+.reveal::before { content: "";  top: -4px;  right: -4px;  bottom: -4px;  left: -4px;  border: 4px solid #2098D1;  transition: all 300ms ease-out; }
+.reveal:hover::before { top: 0;  right: 0;  bottom: 0;  left: 0; }
+.underline-reveal, .overline-reveal { overflow: hidden; }
+.underline-reveal::before { content: "";  left: 0;  right: 0;  bottom: 0;  height: 4px;  background: #2098D1;  transform: translateY(4px);  transition: transform 300ms ease-out; }
+.overline-reveal::before { content: "";  left: 0;  right: 0;  top: 0;  height: 4px;  background: #2098D1;  transform: translateY(-4px);  transition: transform 300ms ease-out; }
+.underline-reveal:hover::before, .overline-reveal:hover::before { transform: translateY(0); }
+.underline-from-left::before { content: "";  bottom: 0;  left: 0;  right: 100%;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.underline-from-left:hover::before { left: 0;  right: 0; }
+.underline-from-center::before { content: "";  bottom: 0;  left: 50%;  right: 50%;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.underline-from-center:hover::before { left: 0;  right: 0; }
+.underline-from-right::before { content: "";  bottom: 0;  left: 100%;  right: 0;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.underline-from-right:hover::before { left: 0;  right: 0; }
+.overline-from-left::before { content: "";  top: 0;  left: 0;  right: 100%;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.overline-from-left:hover::before { left: 0;  right: 0; }
+.overline-from-center::before { content: "";  top: 0;  left: 50%;  right: 50%;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.overline-from-center:hover::before { left: 0;  right: 0; }
+.overline-from-right::before { content: "";  top: 0;  left: 100%;  right: 0;  height: 4px;  background: #2098D1;  transition: left 300ms ease-out, right 300ms ease-out; }
+.overline-from-right:hover::before { left: 0;  right: 0; }
+
+/* === sombra y brillo ===================================================== */
+.shadow { transition: box-shadow 300ms; }
+.shadow:hover { box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
+.grow-shadow { transition: box-shadow 300ms, transform 300ms; }
+.grow-shadow:hover { box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);  transform: scale(1.1); }
+.float-shadow { transition: transform 300ms; }
+.float-shadow:hover { transform: translateY(-5px); }
+.float-shadow::before { content: "";  top: 100%;  left: 5%;  width: 90%;  height: 10px;  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 70%);  opacity: 0;  transition: all 300ms; }
+.float-shadow:hover::before { opacity: 1;  transform: translateY(5px); }
+.glow { transition: box-shadow 300ms; }
+.glow:hover { box-shadow: 0 0 12px rgba(32, 152, 209, 0.9); }
+.shadow-radial::before, .shadow-radial::after { content: "";  left: 0;  width: 100%;  height: 7px;  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 70%);  opacity: 0;  transition: opacity 300ms; }
+.shadow-radial::before { bottom: 100%; }
+.shadow-radial::after { top: 100%; }
+.shadow-radial:hover::before, .shadow-radial:hover::after { opacity: 1; }
+.box-shadow-outset { transition: box-shadow 300ms; }
+.box-shadow-outset:hover { box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6); }
+.box-shadow-inset { transition: box-shadow 300ms; }
+.box-shadow-inset:hover { box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6); }
+
+/* === globos: un cuadrado girado 45 grados que asoma por un borde ========= */
+.bubble-top::before, .bubble-right::before, .bubble-bottom::before, .bubble-left::before, .bubble-float-top::before, .bubble-float-right::before, .bubble-float-bottom::before, .bubble-float-left::before { content: "";  width: 12px;  height: 12px;  background: #E1E4EA;  transition: transform 300ms; }
+.bubble-top::before, .bubble-float-top::before { left: 50%;  top: 0;  transform: translate(-6px, 3px) rotate(45deg); }
+.bubble-top:hover::before, .bubble-float-top:hover::before { transform: translate(-6px, -6px) rotate(45deg); }
+.bubble-float-top { transition: transform 300ms; }
+.bubble-float-top:hover { transform: translate(0px, 8px); }
+.bubble-right::before, .bubble-float-right::before { right: 0;  top: 50%;  transform: translate(-3px, -6px) rotate(45deg); }
+.bubble-right:hover::before, .bubble-float-right:hover::before { transform: translate(6px, -6px) rotate(45deg); }
+.bubble-float-right { transition: transform 300ms; }
+.bubble-float-right:hover { transform: translate(-8px, 0px); }
+.bubble-bottom::before, .bubble-float-bottom::before { left: 50%;  bottom: 0;  transform: translate(-6px, -3px) rotate(45deg); }
+.bubble-bottom:hover::before, .bubble-float-bottom:hover::before { transform: translate(-6px, 6px) rotate(45deg); }
+.bubble-float-bottom { transition: transform 300ms; }
+.bubble-float-bottom:hover { transform: translate(0px, -8px); }
+.bubble-left::before, .bubble-float-left::before { left: 0;  top: 50%;  transform: translate(3px, -6px) rotate(45deg); }
+.bubble-left:hover::before, .bubble-float-left:hover::before { transform: translate(-6px, -6px) rotate(45deg); }
+.bubble-float-left { transition: transform 300ms; }
+.bubble-float-left:hover { transform: translate(8px, 0px); }
+
+/* === esquinas dobladas: un degradado que imita el papel =================== */
+.curl-top-left::before { content: "";  top: 0;  left: 0;  width: 0;  height: 0;  background: linear-gradient(135deg, #F4F5F8 45%, #AAAAAA 50%, #CCCCCC 56%, #FFFFFF 80%);  transition: width 300ms, height 300ms; }
+.curl-top-left:hover::before { width: 22px;  height: 22px; }
+.curl-top-right::before { content: "";  top: 0;  right: 0;  width: 0;  height: 0;  background: linear-gradient(225deg, #F4F5F8 45%, #AAAAAA 50%, #CCCCCC 56%, #FFFFFF 80%);  transition: width 300ms, height 300ms; }
+.curl-top-right:hover::before { width: 22px;  height: 22px; }
+.curl-bottom-right::before { content: "";  bottom: 0;  right: 0;  width: 0;  height: 0;  background: linear-gradient(315deg, #F4F5F8 45%, #AAAAAA 50%, #CCCCCC 56%, #FFFFFF 80%);  transition: width 300ms, height 300ms; }
+.curl-bottom-right:hover::before { width: 22px;  height: 22px; }
+.curl-bottom-left::before { content: "";  bottom: 0;  left: 0;  width: 0;  height: 0;  background: linear-gradient(45deg, #F4F5F8 45%, #AAAAAA 50%, #CCCCCC 56%, #FFFFFF 80%);  transition: width 300ms, height 300ms; }
+.curl-bottom-left:hover::before { width: 22px;  height: 22px; }
+
+/* --- comunes a todas las skins de los demos ------------------------------ */
+dropdownlist { background: #FFFFFF;  color: #1F2430;  border-color: #C9CED8;  border-width: 1;  radius: 6; }
+combobox     { background: #FFFFFF;  color: #1F2430;  border-color: #C9CED8;  border-width: 1;  radius: 6; }
+.primary { background: #1E66F5; color: #FFFFFF; border-color: #1A57D0; accent-color: #1E66F5; }
+.primary:hover { background: #407DF7; }
+.primary:pressed { background: #0A52E0; }
+.secondary { background: #5A6A8C; color: #FFFFFF; border-color: #4C5A77; accent-color: #5A6A8C; }
+.secondary:hover { background: #6A7B9F; }
+.secondary:pressed { background: #4A5773; }
+.success { background: #12A65E; color: #212529; border-color: #0F8D50; accent-color: #12A65E; }
+.success:hover { background: #15C670; }
+.success:pressed { background: #0E8149; }
+.danger { background: #E61945; color: #FFFFFF; border-color: #C4153B; accent-color: #E61945; }
+.danger:hover { background: #EA395F; }
+.danger:pressed { background: #C1153A; }
+.warning { background: #F4C716; color: #212529; border-color: #CFA913; accent-color: #F4C716; }
+.warning:hover { background: #F6CF38; }
+.warning:pressed { background: #D7AE0A; }
+.info { background: #16A9CF; color: #212529; border-color: #1390B0; accent-color: #16A9CF; }
+.info:hover { background: #21BFE7; }
+.info:pressed { background: #128BAA; }
+.light { background: #EEF1F6; color: #212529; border-color: #CACDD1; accent-color: #EEF1F6; }
+.light:hover { background: #DAE1EB; }
+.light:pressed { background: #D3DBE8; }
+.dark { background: #1B212D; color: #FFFFFF; border-color: #171C26; accent-color: #1B212D; }
+.dark:hover { background: #283143; }
+.dark:pressed { background: #0C0E14; }
+.link { background: #EFF1F5; color: #1E66F5; border-width: 0; shadow: 0; }

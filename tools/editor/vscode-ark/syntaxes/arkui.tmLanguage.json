@@ -1,0 +1,18 @@
+{
+  "scopeName": "source.arkui",
+  "name": "ARKUI",
+  "patterns": [
+    { "name": "comment.block.arkui", "begin": "/\\*", "end": "\\*/" },
+    { "name": "comment.line.arkui", "match": "(;|//).*$" },
+    { "match": "^\\s*(arkui)\\s+(\\d+)", "captures": { "1": { "name": "keyword.other.header.arkui" }, "2": { "name": "constant.numeric.arkui" } } },
+    { "match": "^\\s*(control)\\s+(\\w+)\\s+([\\w-]+)", "captures": { "1": { "name": "storage.type.arkui" }, "2": { "name": "entity.name.type.control.arkui" }, "3": { "name": "entity.name.tag.id.arkui" } } },
+    { "match": "^\\s*(grid|stack|panel)\\s+([\\w-]+)", "captures": { "1": { "name": "storage.type.container.arkui" }, "2": { "name": "entity.name.tag.id.arkui" } } },
+    { "match": "^\\s*(designer|window|items|item)\\b", "captures": { "1": { "name": "storage.type.arkui" } } },
+    { "match": "^\\s*(on\\.[\\w-]+)\\s*(:)\\s*(\\w+)", "captures": { "1": { "name": "support.type.event.arkui" }, "2": { "name": "punctuation.separator.arkui" }, "3": { "name": "entity.name.function.handler.arkui" } } },
+    { "match": "^\\s*([\\w-]+)\\s*(:)", "captures": { "1": { "name": "support.type.property-name.arkui" }, "2": { "name": "punctuation.separator.arkui" } } },
+    { "name": "string.quoted.double.arkui", "begin": "\"", "end": "\"", "patterns": [ { "name": "constant.character.escape.arkui", "match": "\\\\." } ] },
+    { "name": "constant.other.color.arkui", "match": "#[0-9A-Fa-f]{3,8}\\b" },
+    { "name": "constant.language.arkui", "match": "\\b(true|false|auto|fill|vertical|horizontal|center|start|end|stretch)\\b" },
+    { "name": "constant.numeric.arkui", "match": "-?\\b\\d+(\\.\\d+)?%?" }
+  ]
+}

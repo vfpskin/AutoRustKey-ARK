@@ -1,0 +1,11 @@
+[package]
+name = "ark-gui"
+version.workspace = true
+edition = "2021"
+
+[dependencies]
+ark-win = { path = "../ark-win" }
+
+[[bin]]
+name = "gui_demo"
+path = "src/bin/gui_demo.rs"

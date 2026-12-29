@@ -1,0 +1,42 @@
+arkui 2
+
+designer {
+  grid-step: 10
+}
+
+window {
+  title: "AutoRustKey .arkui demo"
+  width: 440
+  height: 220
+  theme: dark
+  on.close: OnClose
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+
+  stack vertical content {
+    gap: 12
+    padding: 16
+    align: start
+    class: form
+
+    control text message {
+      width: 240
+      height: 28
+      text: "Clicks: 0"
+      class: caption
+    }
+
+    control button count {
+      width: 150
+      height: 36
+      text: "Count"
+      class: primary
+      on.click: OnClick
+    }
+  }
+}

@@ -1,0 +1,1468 @@
+arkui 3
+
+; Demo 1: a showcase of what ARK adds to AutoHotkey v2 windows.
+; Each page is a panel; only one shows at a time.
+
+window {
+  title: "ARK - Showcase"
+  width: 1180
+  height: 670
+  min-width: 1180
+  min-height: 670
+  theme: light
+  on.size: OnSize
+  on.close: OnClose
+}
+grid root {
+  rows: 1
+  columns: 1
+  padding: 0
+  stack vertical all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 0
+    stack horizontal body {
+      width: fill
+      height: fill
+      spacing: 0
+      padding: 0
+      control sidebar nav {
+        width: 200
+        expanded-width: 200
+        expand-on-hover: false
+        expanded: true
+        float: false
+        anchor: left
+        radius: 0
+        on.change: Navigate
+        header {
+          height: 76
+          padding: 14
+          stack horizontal brand {
+            width: fill
+            height: fill
+            spacing: 10
+            padding: 0
+            align: center
+            control picture logo {
+              text: "ark_icon.png"
+              width: 40
+              height: 40
+            }
+            stack vertical brand_txt {
+              width: fill
+              height: 40
+              spacing: 0
+              padding: 0
+              control text brand1 {
+                text: "AutoRustKey"
+                width: fill
+                height: 22
+                class: brand
+              }
+              control text brand2 {
+                text: "Showcase"
+                width: fill
+                height: 18
+                class: brand-sub
+              }
+            }
+          }
+        }
+        footer {
+          height: 84
+          padding: 14
+          stack vertical themes {
+            width: fill
+            height: fill
+            spacing: 6
+            padding: 0
+            control text themes_t {
+              text: "THEME"
+              width: fill
+              height: 16
+              class: brand-sub
+            }
+            stack horizontal themes_b {
+              width: fill
+              height: 32
+              spacing: 8
+              padding: 0
+              control button theme1 {
+                text: ""
+                width: 28
+                height: 28
+                class: theme sw-light
+                tab-stop: false
+                on.click: ChangeTheme
+              }
+              control button theme2 {
+                text: ""
+                width: 28
+                height: 28
+                class: theme sw-night
+                tab-stop: false
+                on.click: ChangeTheme
+              }
+              control button theme3 {
+                text: ""
+                width: 28
+                height: 28
+                class: theme sw-aurora
+                tab-stop: false
+                on.click: ChangeTheme
+              }
+            }
+          }
+        }
+        sidebar.item1 {
+          Text: "Home"
+          Icon: "showcase-home.png"
+          Height: 42
+        }
+        sidebar.item2 {
+          Text: "Form"
+          Icon: "showcase-form.png"
+          Height: 42
+        }
+        sidebar.item3 {
+          Text: "Data"
+          Icon: "showcase-data.png"
+          Height: 42
+          Badge: "8"
+        }
+        sidebar.item4 {
+          Text: "Agenda"
+          Icon: "showcase-agenda.png"
+          Height: 42
+        }
+        sidebar.item5 {
+          Text: "Report"
+          Icon: "showcase-report.png"
+          Height: 42
+        }
+        sidebar.item6 {
+          Text: "Effects"
+          Icon: "showcase-effects.png"
+          Height: 42
+        }
+        sidebar.item7 {
+          Text: "Notices"
+          Icon: "showcase-notices.png"
+          Height: 42
+        }
+      }
+      stack vertical right_side {
+        width: fill
+        height: fill
+        spacing: 0
+        padding: 0
+        ; The Data page is the window itself: `splitter` does not work inside a panel.
+        stack vertical p_data {
+          width: fill
+          height: fill
+          spacing: 12
+          padding: 22 26
+          control text data_t {
+            text: "Data"
+            width: fill
+            height: 32
+            class: heading
+          }
+          control text data_s {
+            text: "A grid with avatars, tags and totals. Drag the divider to share out the space."
+            width: fill
+            height: 20
+            class: dim
+          }
+          stack horizontal data_bar {
+            width: fill
+            height: 38
+            spacing: 12
+            padding: 0
+            control tab data_tab {
+              text: "All|Paid|Pending"
+              width: fill
+              height: 38
+              on.change: FilterData
+            }
+            control edit data_search {
+              text: ""
+              placeholder: "Search customer"
+              icon: "showcase-search.png"
+              clearable: true
+              width: 250
+              height: 36
+              class: loose
+              on.change: FilterData
+            }
+          }
+          stack horizontal data_body {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control listview data_lv {
+              text: "|Customer|Invoice|Status|Total"
+              width: 69%
+              height: fill
+              on.itemselect: ShowRow
+            }
+            control splitter data_div {
+              width: 14
+              min-before: 460
+              min-after: 180
+            }
+            control treeview data_tv {
+              width: fill
+              height: fill
+            }
+          }
+        }
+        control statusbar sbar {
+          text: "Home"
+          width: fill
+          height: 28
+        }
+      }
+    }
+  }
+}
+
+panel p_home {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  visible: true
+  class: page
+  stack vertical home {
+    spacing: 16
+    padding: 22 26
+    stack horizontal hero {
+      width: fill
+      height: 150
+      spacing: 12
+      padding: 22 28
+      class: hero
+      align: center
+      stack vertical hero_txt {
+        width: fill
+        height: 104
+        spacing: 4
+        padding: 0
+        control text hero_t {
+          text: "A desktop window, made with a script"
+          width: fill
+          height: 36
+          class: hero-title
+        }
+        control text hero_s {
+          text: "Logic goes in .ark, structure in .arkui and looks in .arkskin."
+          width: fill
+          height: 22
+          class: hero-sub
+        }
+        control text hero_s2 {
+          text: "No browser, nothing else to install. Runs on Windows 7 and later."
+          width: fill
+          height: 22
+          class: hero-sub
+        }
+      }
+      control button hero_b {
+        text: "Take the tour"
+        width: 130
+        height: 44
+        class: cta
+        on.click: TakeTour
+      }
+    }
+    stack horizontal kpis {
+      width: fill
+      height: 104
+      spacing: 14
+      padding: 0
+      stack vertical kpi1 {
+        width: 25%
+        height: fill
+        spacing: 2
+        padding: 16 18
+        class: card kpi enter1
+        control text kpi1_r {
+          text: "Control types"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control text kpi1_n {
+          text: "0"
+          width: fill
+          height: 42
+          class: number
+        }
+      }
+      stack vertical kpi2 {
+        width: 25%
+        height: fill
+        spacing: 2
+        padding: 16 18
+        class: card kpi enter2
+        control text kpi2_r {
+          text: "Hover.css effects"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control text kpi2_n {
+          text: "0"
+          width: fill
+          height: 42
+          class: number
+        }
+      }
+      stack vertical kpi3 {
+        width: 25%
+        height: fill
+        spacing: 2
+        padding: 16 18
+        class: card kpi enter3
+        control text kpi3_r {
+          text: "Themes in this demo"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control text kpi3_n {
+          text: "0"
+          width: fill
+          height: 42
+          class: number
+        }
+      }
+      stack vertical kpi4 {
+        width: 25%
+        height: fill
+        spacing: 2
+        padding: 16 18
+        class: card kpi enter4
+        control text kpi4_r {
+          text: "Pages in the window"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control text kpi4_n {
+          text: "0"
+          width: fill
+          height: 42
+          class: number
+        }
+      }
+    }
+    stack horizontal home_low {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical home_ring {
+        width: 300
+        height: fill
+        spacing: 8
+        padding: 16 18
+        class: card enter2
+        control text ring_t {
+          text: "Progress ring"
+          width: fill
+          height: 22
+          class: section
+        }
+        control progressring ring {
+          text: ""
+          subtitle: "of the goal"
+          value: 0
+          thickness: 14
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical home_bars {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 16 18
+        class: card enter3
+        control text bars_t {
+          text: "Move the slider: the ring and the bars follow it"
+          width: fill
+          height: 22
+          class: section
+        }
+        control slider level {
+          value: 0
+          width: fill
+          height: 30
+          on.change: MoveLevel
+        }
+        control text bar1_t {
+          text: "Sales"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control progress bar1 {
+          value: 0
+          width: fill
+          height: 10
+        }
+        control text bar2_t {
+          text: "Collections"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control progress bar2 {
+          value: 0
+          width: fill
+          height: 10
+          class: green
+        }
+        control text bar3_t {
+          text: "Deliveries"
+          width: fill
+          height: 20
+          class: dim
+        }
+        control progress bar3 {
+          value: 0
+          width: fill
+          height: 10
+          class: orange
+        }
+      }
+    }
+  }
+}
+
+panel p_form {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical form {
+    spacing: 12
+    padding: 22 26
+    control text form_t {
+      text: "Form"
+      width: fill
+      height: 32
+      class: heading
+    }
+    control text form_s {
+      text: "Move through the fields with Tab. Save with no email to see the warning."
+      width: fill
+      height: 20
+      class: dim
+    }
+    stack horizontal form_body {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical form_left {
+        width: 56%
+        height: fill
+        spacing: 5
+        padding: 18 20
+        class: card enter1
+        control text name_l {
+          text: "Name"
+          width: fill
+          height: 18
+          class: label
+        }
+        stack vertical name_b {
+          width: fill
+          height: 40
+          spacing: 0
+          padding: 0 0 2 0
+          class: box
+          control edit name {
+            text: ""
+            placeholder: "First and last name"
+            width: fill
+            height: fill
+            class: field
+            tab-on-enter: true
+            on.focus: FieldFocus
+            on.lostfocus: FieldBlur
+          }
+        }
+        control text email_l {
+          text: "Email"
+          width: fill
+          height: 18
+          class: label
+        }
+        stack vertical email_b {
+          width: fill
+          height: 40
+          spacing: 0
+          padding: 0 0 2 0
+          class: box
+          control edit email {
+            text: ""
+            placeholder: "name@example.com"
+            clearable: true
+            width: fill
+            height: fill
+            class: field
+            tab-on-enter: true
+            on.focus: FieldFocus
+            on.lostfocus: FieldBlur
+          }
+        }
+        control text amount_l {
+          text: "Amount"
+          width: fill
+          height: 18
+          class: label
+        }
+        stack vertical amount_b {
+          width: fill
+          height: 40
+          spacing: 0
+          padding: 0 0 2 0
+          class: box
+          control edit amount {
+            text: ""
+            placeholder: "0,00"
+            prefix: "$"
+            suffix: "USD"
+            width: fill
+            height: fill
+            class: field
+            on.focus: FieldFocus
+            on.lostfocus: FieldBlur
+          }
+        }
+        stack horizontal form_two {
+          width: fill
+          height: 62
+          spacing: 12
+          padding: 0
+          stack vertical form_prov {
+            width: 50%
+            height: fill
+            spacing: 5
+            padding: 0
+            control text prov_l {
+              text: "State (list)"
+              width: fill
+              height: 18
+              class: label
+            }
+            control dropdownlist prov {
+              text: "California|Florida|New York|Texas|Washington"
+              width: fill
+              height: 36
+            }
+          }
+          stack vertical form_city {
+            width: 50%
+            height: fill
+            spacing: 5
+            padding: 0
+            control text city_l {
+              text: "City (you can type)"
+              width: fill
+              height: 18
+              class: label
+            }
+            control combobox city {
+              text: "Albany|Buffalo|New York City"
+              width: fill
+              height: 36
+            }
+          }
+        }
+        control text note_l {
+          text: "Note"
+          width: fill
+          height: 18
+          class: label
+        }
+        control edit note {
+          text: "A multi-line field wraps its text and shows its own scroll bar when needed."
+          rows: 3
+          width: fill
+          height: fill
+          class: loose
+        }
+      }
+      stack vertical form_right {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 18 20
+        class: card enter2
+        control text tog_t {
+          text: "Switches"
+          width: fill
+          height: 22
+          class: section
+        }
+        control toggle tog1 {
+          text: "Notify by email"
+          width: fill
+          height: 30
+        }
+        control toggle tog2 {
+          text: "Save automatically"
+          width: fill
+          height: 30
+        }
+        control text chk_t {
+          text: "Check boxes"
+          width: fill
+          height: 22
+          class: section
+        }
+        control checkbox chk1 {
+          text: "Active customer"
+          width: fill
+          height: 28
+        }
+        control checkbox chk2 {
+          text: "Electronic invoicing"
+          width: fill
+          height: 28
+        }
+        control text rad_t {
+          text: "Options"
+          width: fill
+          height: 22
+          class: section
+        }
+        control radiobutton rad1 {
+          text: "Cash"
+          width: fill
+          height: 28
+        }
+        control radiobutton rad2 {
+          text: "On account"
+          width: fill
+          height: 28
+        }
+        control text filler {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button save {
+          text: "Save"
+          hint: "F9"
+          width: fill
+          height: 44
+          class: main-btn
+          on.click: SaveForm
+        }
+      }
+    }
+  }
+}
+
+panel p_agenda {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical agd {
+    spacing: 12
+    padding: 22 26
+    control text agd_t {
+      text: "Agenda"
+      width: fill
+      height: 32
+      class: heading
+    }
+    control text agd_s {
+      text: "Pick a day in the calendar and add an appointment."
+      width: fill
+      height: 20
+      class: dim
+    }
+    stack horizontal agd_body {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical agd_left {
+        width: 400
+        height: fill
+        spacing: 10
+        padding: 18 20
+        class: card enter1
+        control text cal_t {
+          text: "Calendar"
+          width: fill
+          height: 22
+          class: section
+        }
+        control monthcal calendar {
+          width: fill
+          height: 250
+          on.change: PickDay
+        }
+        ; The script adds the GroupBox and the UpDown here.
+        control text gap {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical agd_right {
+        width: fill
+        height: fill
+        spacing: 10
+        padding: 18 20
+        class: card enter2
+        control text appt_t {
+          text: "Appointments"
+          width: fill
+          height: 22
+          class: section
+        }
+        control listbox appts {
+          text: "09:00  Collections meeting|11:30  Supplier visit|16:00  Cash closing"
+          width: fill
+          height: fill
+        }
+        stack horizontal agd_new {
+          width: fill
+          height: 40
+          spacing: 10
+          padding: 0
+          control datetime appt_time {
+            text: "HH:mm"
+            width: 110
+            height: 38
+          }
+          control edit appt {
+            text: ""
+            placeholder: "What needs doing"
+            width: fill
+            height: 38
+            class: loose
+            on.submit: AddAppointment
+          }
+          control button appt_b {
+            text: "Add"
+            width: 110
+            height: 38
+            class: main-btn
+            on.click: AddAppointment
+          }
+        }
+      }
+    }
+  }
+}
+
+panel p_report {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical rep {
+    spacing: 12
+    padding: 22 26
+    control text rep_t {
+      text: "Report"
+      width: fill
+      height: 32
+      class: heading
+    }
+    control text rep_s {
+      text: "Type on the left: the report builds on the right. Save it as PDF or print it."
+      width: fill
+      height: 20
+      class: dim
+    }
+    stack horizontal rep_body {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical rep_left {
+        width: 300
+        height: fill
+        spacing: 6
+        padding: 18 20
+        class: card enter1
+        control text rtitle_l {
+          text: "Title"
+          width: fill
+          height: 18
+          class: label
+        }
+        control edit rtitle {
+          text: "Sales summary"
+          width: fill
+          height: 38
+          class: loose
+          on.change: BuildReport
+        }
+        control text rcolor_l {
+          text: "Color"
+          width: fill
+          height: 18
+          class: label
+        }
+        control dropdownlist rcolor {
+          text: "Blue|Green|Violet"
+          width: fill
+          height: 36
+          on.change: BuildReport
+        }
+        control text rnote_l {
+          text: "Comment"
+          width: fill
+          height: 18
+          class: label
+        }
+        control edit rnote {
+          text: "Quarterly sales grew in all three regions."
+          rows: 5
+          width: fill
+          height: fill
+          class: loose
+          on.change: BuildReport
+        }
+        control button rpdf {
+          text: "Save PDF"
+          width: fill
+          height: 40
+          class: main-btn
+          on.click: SavePdf
+        }
+        control button rprint {
+          text: "Print"
+          width: fill
+          height: 38
+          class: outline
+          on.click: PrintReport
+        }
+      }
+      stack vertical rep_right {
+        width: fill
+        height: fill
+        spacing: 0
+        padding: 10
+        class: card enter2
+        control htmlview preview {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+    }
+  }
+}
+
+panel p_effects {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical fx {
+    spacing: 14
+    padding: 22 26
+    control text fx_t {
+      text: "Effects"
+      width: fill
+      height: 32
+      class: heading
+    }
+    control text fx_s {
+      text: "Hover over them. It all comes from the skin: the script does nothing."
+      width: fill
+      height: 20
+      class: dim
+    }
+    stack vertical fx_buttons {
+      width: fill
+      height: 176
+      spacing: 14
+      padding: 16 20
+      class: card enter1
+      control text eb_t {
+        text: "Buttons"
+        width: fill
+        height: 22
+        class: section
+      }
+      stack horizontal eb1 {
+        width: fill
+        height: 46
+        spacing: 14
+        padding: 0
+        control button e1 {
+          text: "Grow"
+          width: 20%
+          height: 44
+          class: fx grow
+        }
+        control button e2 {
+          text: "Rotate"
+          width: 20%
+          height: 44
+          class: fx rotate
+        }
+        control button e3 {
+          text: "Float"
+          width: 20%
+          height: 44
+          class: fx float
+        }
+        control button e4 {
+          text: "Pulse"
+          width: 20%
+          height: 44
+          class: fx pulse
+        }
+        control button e5 {
+          text: "Skew"
+          width: 20%
+          height: 44
+          class: fx skew
+        }
+      }
+      stack horizontal eb2 {
+        width: fill
+        height: 46
+        spacing: 14
+        padding: 0
+        control button e6 {
+          text: "Sweep"
+          width: 20%
+          height: 44
+          class: fx sweep
+        }
+        control button e7 {
+          text: "Shutter"
+          width: 20%
+          height: 44
+          class: fx shutter
+        }
+        control button e8 {
+          text: "Underline"
+          width: 20%
+          height: 44
+          class: fx underline
+        }
+        control button e9 {
+          text: "Shine"
+          width: 20%
+          height: 44
+          class: fx shine
+        }
+        control button e10 {
+          text: "Round"
+          width: 20%
+          height: 44
+          class: fx round
+        }
+      }
+    }
+    stack horizontal fx_cards {
+      width: fill
+      height: 32%
+      spacing: 14
+      padding: 0
+      stack vertical et1 {
+        width: 33%
+        height: fill
+        spacing: 4
+        padding: 18
+        class: card lift enter2
+        control text et1_t {
+          text: "Lifts"
+          width: fill
+          height: 26
+          class: section
+        }
+        control text et1_s {
+          text: "The whole card, with everything inside it."
+          wrap: true
+          width: fill
+          height: 44
+          class: dim
+        }
+      }
+      stack vertical et2 {
+        width: 34%
+        height: fill
+        spacing: 4
+        padding: 18
+        class: card stripe enter3
+        control text et2_t {
+          text: "Gets marked"
+          width: fill
+          height: 26
+          class: section
+        }
+        control text et2_s {
+          text: "A colored line grows from the center."
+          wrap: true
+          width: fill
+          height: 44
+          class: dim
+        }
+      }
+      stack vertical et3 {
+        width: 33%
+        height: fill
+        spacing: 4
+        padding: 18
+        class: card tilt enter4
+        control text et3_t {
+          text: "Tilts"
+          width: fill
+          height: 26
+          class: section
+        }
+        control text et3_s {
+          text: "A short turn that bounces at the end."
+          wrap: true
+          width: fill
+          height: 44
+          class: dim
+        }
+      }
+    }
+    stack horizontal fx_loaders {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack horizontal ec1 {
+        width: 33%
+        height: fill
+        spacing: 10
+        padding: 18
+        class: card enter2
+        align: center
+        control text ec1_t {
+          text: "Dots"
+          width: fill
+          height: 24
+          class: section
+        }
+        stack vertical dot1 {
+          width: 16
+          height: 16
+          class: dot1
+        }
+        stack vertical dot2 {
+          width: 16
+          height: 16
+          class: dot2
+        }
+        stack vertical dot3 {
+          width: 16
+          height: 16
+          class: dot3
+        }
+      }
+      stack horizontal ec2 {
+        width: 34%
+        height: fill
+        spacing: 10
+        padding: 18
+        class: card enter3
+        align: center
+        control text ec2_t {
+          text: "Bar"
+          width: fill
+          height: 24
+          class: section
+        }
+        stack vertical bar_l {
+          width: 160
+          height: 8
+          class: swing
+        }
+      }
+      stack horizontal ec3 {
+        width: 33%
+        height: fill
+        spacing: 10
+        padding: 18
+        class: card enter4
+        align: center
+        control text ec3_t {
+          text: "Spin"
+          width: fill
+          height: 24
+          class: section
+        }
+        stack vertical spin1 {
+          width: 36
+          height: 36
+          class: spin
+        }
+      }
+    }
+  }
+}
+
+panel p_notices {
+  width: 980
+  height: 642
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical ntc {
+    spacing: 14
+    padding: 22 26
+    control text ntc_t {
+      text: "Notices"
+      width: fill
+      height: 32
+      class: heading
+    }
+    control text ntc_s {
+      text: "Notices use the window theme. Change it at the bottom left and try again."
+      width: fill
+      height: 20
+      class: dim
+    }
+    grid ntc_g {
+      rows: 2
+      columns: 3
+      gap: 14
+      padding: 0
+      width: fill
+      height: fill
+      stack vertical av1 {
+        row: 0
+        column: 0
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter1
+        control text av1_t {
+          text: "Panel with backdrop"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av1_s {
+          text: "A window inside the window, with a dimmed background."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av1_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av1_b {
+          text: "Open panel"
+          width: fill
+          height: 38
+          class: outline
+          on.click: OpenPanel
+        }
+      }
+      stack vertical av2 {
+        row: 0
+        column: 1
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter2
+        control text av2_t {
+          text: "Toast"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av2_s {
+          text: "Slides in from the right and leaves on its own."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av2_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av2_b {
+          text: "Show toast"
+          width: fill
+          height: 38
+          class: outline
+          on.click: ShowToast
+        }
+      }
+      stack vertical av3 {
+        row: 0
+        column: 2
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter3
+        control text av3_t {
+          text: "Question"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av3_s {
+          text: "MsgBox in the theme colors."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av3_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av3_b {
+          text: "Ask"
+          width: fill
+          height: 38
+          class: outline
+          on.click: AskQuestion
+        }
+      }
+      stack vertical av4 {
+        row: 1
+        column: 0
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter2
+        control text av4_t {
+          text: "Welcome"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av4_s {
+          text: "SplashScreen with a logo, closes by itself."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av4_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av4_b {
+          text: "Show"
+          width: fill
+          height: 38
+          class: outline
+          on.click: ShowSplash
+        }
+      }
+      stack vertical av5 {
+        row: 1
+        column: 1
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter3
+        control text av5_t {
+          text: "Help next to the mouse"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av5_s {
+          text: "ToolTip in the window style."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av5_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av5_b {
+          text: "Show"
+          width: fill
+          height: 38
+          class: outline
+          on.click: ShowTip
+        }
+      }
+      stack vertical av6 {
+        row: 1
+        column: 2
+        width: fill
+        height: fill
+        spacing: 4
+        padding: 16 18
+        class: card enter4
+        control text av6_t {
+          text: "Menu"
+          width: fill
+          height: 24
+          class: section
+        }
+        control text av6_s {
+          text: "With a submenu and check marks, at the mouse."
+          wrap: true
+          width: fill
+          height: 40
+          class: dim
+        }
+        control text av6_h {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control button av6_b {
+          text: "Open menu"
+          width: fill
+          height: 38
+          class: outline
+          on.click: OpenMenu
+        }
+      }
+    }
+    control text ntc_r {
+      text: ""
+      width: fill
+      height: 24
+      class: dim
+    }
+  }
+}
+
+panel modal {
+  width: 440
+  height: 250
+  position: center
+  radius: 16
+  dismiss: true
+  class: modal
+  stack vertical mod {
+    spacing: 10
+    padding: 26
+    control text mod_t {
+      text: "New customer"
+      width: fill
+      height: 30
+      class: heading
+    }
+    control text mod_s {
+      text: "What is behind is dimmed and takes no clicks."
+      width: fill
+      height: 22
+      class: dim
+    }
+    control edit mod_e {
+      text: ""
+      placeholder: "Customer name"
+      width: fill
+      height: 40
+      class: loose
+      on.submit: ClosePanel
+    }
+    control text mod_h {
+      text: ""
+      width: fill
+      height: fill
+    }
+    stack horizontal mod_b {
+      width: fill
+      height: 42
+      spacing: 10
+      padding: 0
+      control button mod_no {
+        text: "Cancel"
+        width: 50%
+        height: 40
+        class: outline
+        on.click: ClosePanel
+      }
+      control button mod_yes {
+        text: "Save"
+        width: 50%
+        height: 40
+        class: main-btn
+        on.click: ClosePanel
+      }
+    }
+  }
+}
+
+panel toast {
+  width: 340
+  height: 92
+  position: top-left
+  offset-x: 826
+  offset-y: 14
+  radius: 0
+  class: clear
+  stack vertical avc {
+    spacing: 0
+    padding: 10
+    stack vertical avc2 {
+      width: fill
+      height: fill
+      spacing: 2
+      padding: 12 18
+      class: toast
+      control text toast_t {
+        text: "Saved"
+        width: fill
+        height: 22
+        class: toast-title
+      }
+      control text toast_s {
+        text: ""
+        width: fill
+        height: 20
+        class: toast-text
+      }
+    }
+  }
+}

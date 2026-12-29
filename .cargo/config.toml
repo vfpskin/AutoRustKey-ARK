@@ -1,0 +1,25 @@
+# .cargo/config.toml
+#
+# CRT estatico en los dos targets de Windows que se publican.
+#
+# Motivo (13-nov-2026): con el CRT dinamico el .exe importa VCRUNTIME140.dll y
+# las api-ms-win-crt-*.dll (UCRT). En un Windows limpio eso no existe: hay que
+# instalar el redistribuible de Visual C++ 2015-2022 o el .exe no arranca. La
+# documentacion del proyecto ya decia "no hay que distribuir el redistribuible",
+# asi que esto corrige esa afirmacion en vez de cambiarla. Ademas es requisito
+# para Windows 7, donde la UCRT solo llega con el redistribuible.
+#
+# `[target.<triple>]` solo afecta a la compilacion PARA ese target: los
+# build-scripts (que se compilan para el host) no lo heredan.
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# Target de Windows 7 (Tier 3): su std tiene baseline Win7, sin ProcessPrng
+# (Win10) ni WaitOnAddress (Win8). Se compila con `-Z build-std` sobre nightly,
+# porque no hay std precompilado; ver installer/build_installer.ps1.
+[target.x86_64-win7-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.i686-win7-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

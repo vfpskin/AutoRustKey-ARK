@@ -1,0 +1,143 @@
+; guitest.ark — demo de la GUI nativa de AutoRustKey
+; Renderizado propio con GDI+: antialiasing, gradientes, sombras suaves,
+; estados hover/pressed y skins CSS en archivos .arkskin.
+;
+; Ejecutar desde la raíz del proyecto:
+;   .\target\debug\ark.exe examples\guitest.ark
+
+; ---------------------------------------------------------------------------
+; Ventana principal + skin
+; ---------------------------------------------------------------------------
+myGui := GuiCreate("AutoRustKey · GUI skinnable", "main", 620, 660)
+GuiLoadSkin("main", "estilo.arkskin")
+
+title := GuiAdd("main", "text", "x32 y22 w556 h44 class=title", "AutoRustKey")
+GuiAdd("main", "text", "x32 y68 w556 h22 class=subtitle", "GUI nativa, sin controles de Windows. Todo dibujado por nosotros.")
+
+; Tarjeta principal (una etiqueta con fondo, borde, radio y sombra)
+card := GuiAdd("main", "text", "x24 y102 w572 h336 class=card", "")
+
+GuiAdd("main", "text", "x48 y118 w260 h18 class=section", "CONTROLES")
+
+; ---------------------------------------------------------------------------
+; Botones con tres estilos distintos
+; ---------------------------------------------------------------------------
+btnSave := GuiAdd("main", "button", "x48 y144 w156 h44 class=primary", "Guardar")
+btnCancel := GuiAdd("main", "button", "x220 y144 w156 h44 class=ghost", "Cancelar")
+btnDelete := GuiAdd("main", "button", "x392 y144 w156 h44 class=danger", "Eliminar")
+
+status := GuiAdd("main", "text", "x48 y200 w500 h22 class=status", "Listo para usar.")
+
+; ---------------------------------------------------------------------------
+; Campo de texto (editable de verdad: clic, escribe, Enter)
+; ---------------------------------------------------------------------------
+GuiAdd("main", "text", "x48 y230 w260 h18 class=section", "CAMPO DE TEXTO")
+edit1 := GuiAdd("main", "edit", "x48 y250 w500 h42", "Escribe aquí y pulsa Enter…")
+
+; ---------------------------------------------------------------------------
+; Checkbox, radios y progreso
+; ---------------------------------------------------------------------------
+chkShadow := GuiAdd("main", "checkbox", "x48 y304 w220 h26", "Sombras suaves")
+GuiSetChecked("main", chkShadow, 1)
+
+radioDark := GuiAdd("main", "radio", "x300 y304 w130 h26", "Oscuro")
+radioLight := GuiAdd("main", "radio", "x430 y304 w150 h26", "Claro")
+GuiSetChecked("main", radioDark, 1)
+
+GuiAdd("main", "text", "x48 y340 w260 h18 class=section", "PROGRESO")
+prog := GuiAdd("main", "progress", "x48 y360 w380 h10")
+GuiSetValue("main", prog, 35)
+pct := GuiAdd("main", "text", "x440 y350 w80 h22 class=muted", "35%")
+
+slider := GuiAdd("main", "slider", "x48 y378 w500 h30")
+GuiSetValue("main", slider, 35)
+
+; Radio de esquinas: 0 = ángulo recto, 24 = muy redondeado.
+GuiAdd("main", "text", "x48 y406 w90 h22 class=muted", "RADIO")
+radius := GuiAdd("main", "slider", "x140 y402 w300 h26")
+GuiSetValue("main", radius, 100)
+radiusLabel := GuiAdd("main", "text", "x450 y402 w90 h22 class=muted", "24 px")
+GuiSetRadius("main", 24)
+
+; ---------------------------------------------------------------------------
+; Pestañas + lista + imagen
+; ---------------------------------------------------------------------------
+tabs := GuiAdd("main", "tab", "x24 y452 w572 h176", "General|Apariencia|Avanzado")
+list := GuiAdd("main", "listbox", "x44 y500 w250 h112", "Primer elemento|Segundo elemento|Tercer elemento|Cuarto elemento")
+pic := GuiAdd("main", "picture", "x312 y500 w140 h112", "logo.png")
+GuiAdd("main", "text", "x468 y508 w110 h60 class=muted", "Selecciona una pestaña o un elemento de la lista.")
+
+GuiShow("main")
+
+; ---------------------------------------------------------------------------
+; Bucle de eventos
+; ---------------------------------------------------------------------------
+loop {
+    ev := GuiWait("main")
+    id := ev[1]
+    evt := ev[2]
+
+    if evt = "click" {
+        if id = btnSave {
+            GuiSetText("main", status, "Guardado correctamente ✓")
+            GuiSetValue("main", prog, 100)
+            GuiSetText("main", pct, "100%")
+            GuiSetValue("main", slider, 100)
+        }
+        else if id = btnCancel {
+            GuiSetText("main", status, "Acción cancelada.")
+            GuiSetValue("main", prog, 0)
+            GuiSetText("main", pct, "0%")
+            GuiSetValue("main", slider, 0)
+        }
+        else if id = btnDelete {
+            GuiSetText("main", status, "Elemento eliminado. (demo)")
+            GuiSetValue("main", prog, 12)
+            GuiSetText("main", pct, "12%")
+        }
+        else if id = chkShadow {
+            if GuiGetValue("main", chkShadow) = 1 {
+                GuiSetStyle("main", card, "shadow=26 shadow-color=#78000000 shadow-offset=7")
+            } else {
+                GuiSetStyle("main", card, "shadow=none")
+            }
+        }
+        else if id = radioDark {
+            GuiLoadSkin("main", "estilo.arkskin")
+            GuiSetText("main", status, "Skin oscuro cargado.")
+        }
+        else if id = radioLight {
+            GuiLoadSkin("main", "estilo-claro.arkskin")
+            GuiSetText("main", status, "Skin claro cargado.")
+        }
+        else if id = list {
+            item := GuiGetText("main", list)
+            GuiSetText("main", status, "Seleccionado: " . item)
+        }
+        else if id = tabs {
+            tab := GuiGetText("main", tabs)
+            GuiSetText("main", status, "Pestaña: " . tab)
+        }
+    }
+    else if evt = "change" {
+        if id = slider {
+            v := GuiGetValue("main", slider)
+            GuiSetValue("main", prog, v)
+            GuiSetText("main", pct, Format("{1}%", v))
+            GuiSetText("main", status, "Valor del slider: " . v)
+        }
+        else if id = radius {
+            v := GuiGetValue("main", radius)
+            px := Round(v * 24 / 100)
+            GuiSetRadius("main", px)
+            GuiSetText("main", radiusLabel, Format("{1} px", px))
+            GuiSetText("main", status, "Radio de esquinas: " . px . " px")
+        }
+    }
+    else if evt = "submit" {
+        if id = edit1 {
+            txt := GuiGetText("main", edit1)
+            GuiSetText("main", status, "Texto enviado: " . txt)
+        }
+    }
+}

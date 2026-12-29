@@ -1,0 +1,139 @@
+; showcase.ahk - demuestra las funciones ya implementadas en AutoRustKey.
+; Ejecuta con: target\debug\ark.exe examples\showcase.ark
+; Luego pulsa Ctrl+Alt+H para ver la demo, o Ctrl+Alt+O para objetos.
+
+
+; --- Funciones auxiliares --------------------------------------------------
+Greet(who := "mundo") {
+    return "hola, " . who
+}
+
+Sum(items) {
+    total := 0
+    for i, v in items {
+        total := total + v
+    }
+    return total
+}
+
+; --- Clases (nivel superior) ---------------------------------------------
+class Point {
+    x := 0
+    y := 0
+    static Kind := "point"
+    __New(x, y) {
+        this.x := x
+        this.y := y
+    }
+    Sum() {
+        return this.x + this.y
+    }
+}
+
+class Point3 extends Point {
+    z := 0
+    __New(x, y, z) {
+        super.__New(x, y)
+        this.z := z
+    }
+    Sum() {
+        return super.Sum() + this.z
+    }
+}
+
+; --- Hotkey principal: F12 -----------------------------------------------
+F12::
+{
+    ; Texto / cadenas
+    s := "  AutoRustKey  "
+    MsgBox "Trim: [" . Trim(s) . "]"
+    MsgBox "Upper: " . StrUpper("ark") . " | Lower: " . StrLower("ARK")
+    MsgBox "SubStr: " . SubStr("AutoRustKey", 5, 4)
+    MsgBox "InStr('needle' en 'haystack needle'): " . InStr("haystack needle", "needle")
+    MsgBox "StrReplace: " . StrReplace("a-b-c", "-", "_")
+    MsgBox "StrSplit: " . StrSplit("uno,dos,tres", ",").Length . " partes"
+    MsgBox "StrContains('world' en 'Hello World'): " . StrContains("Hello World", "world")
+
+    ; Matemáticas
+    MsgBox "Min(3,1,2)= " . Min(3, 1, 2) . "  Max= " . Max(3, 1, 2)
+    MsgBox "Pow(2,10)= " . Pow(2, 10) . "  Sqrt(16)= " . Sqrt(16)
+    MsgBox "Floor(2.7)= " . Floor(2.7) . "  Ceil(2.1)= " . Ceil(2.1)
+    MsgBox "Sin(0)= " . Sin(0) . "  Cos(0)= " . Cos(0) . "  Tan(0)= " . Tan(0)
+    MsgBox "BitAnd(12,10)= " . BitAnd(12, 10) . "  BitOr= " . BitOr(12, 10)
+    MsgBox "BitXor(12,10)= " . BitXor(12, 10) . "  BitNot(0)= " . BitNot(0)
+    MsgBox "BitCount(12)= " . BitCount(12) . "  Random(1,100)= " . Random(1, 100)
+    MsgBox "Round(2.6)= " . Round(2.6) . "  Mod(7,3)= " . Mod(7, 3)
+    MsgBox "Abs(-3)= " . Abs(-3) . "  Log(e)= " . Log(2.718281828)
+    MsgBox "Format: " . Format("x={1} y={2}", 42, "ok")
+
+    ; Arrays y maps
+    nums := Array(1, 2, 3, 4)
+    MsgBox "Sum(Array)= " . Sum(nums) . "  Length= " . nums.Length
+    nums.Push(5)
+    MsgBox "Tras Push(5): Length= " . nums.Length . "  Pop= " . nums.Pop()
+    ages := Map("ana", 30, "luis", 41)
+    ages["eva"] := 25
+    MsgBox "Map: luis=" . ages["luis"] . "  eva=" . ages["eva"] . "  Count=" . ages.Count
+    MsgBox "Map.Has('ana')= " . ages.Has("ana")
+
+    ; Funciones con default
+    MsgBox Greet() . " / " . Greet("Ana")
+
+    ; Archivos
+    tmp := A_ScriptName . ".tmp"
+    FileWrite "hola ark", tmp
+    MsgBox "FileExist= " . FileExist(tmp) . "  FileRead= " . FileRead(tmp)
+    FileDelete tmp
+
+    ; Ini
+    inif := A_ScriptName . ".ini"
+    IniWrite "valor", inif, "sec", "key"
+    MsgBox "IniRead= " . IniRead(inif, "sec", "key", "NA")
+    FileDelete inif
+
+    ; Portapapeles
+    ClipSet "texto en clipboard"
+    MsgBox "Clipboard= " . A_Clipboard
+
+    ; Ventanas
+    MsgBox "WinExist('ark') hwnd= " . WinExist("ark")
+    MsgBox "WinGetTitle (primer plano)= " . WinGetTitle("A")
+
+    ; Variables integradas
+    MsgBox "A_TickCount= " . A_TickCount
+    MsgBox "A_ScriptName= " . A_ScriptName
+    MsgBox "A_IsSuspended= " . A_IsSuspended
+
+    ; ToolTip
+    ToolTip "Tooltip de prueba"
+    Sleep 500
+    RemoveToolTip
+
+    ; Sonido
+    SoundBeep 750, 200
+
+    ; Excepciones
+    tag := ""
+    try {
+        throw ValueError("nope")
+    } catch TypeError {
+        tag := "wrong"
+    } catch as e {
+        tag := e.Message . " " . Type(e)
+    }
+    MsgBox "Excepcion: " . tag
+
+    MsgBox "Demo completada."
+}
+
+; --- Hotkey de objetos: F11 ---------------------------------------
+F11::
+{
+    p := Point3(1, 2, 3)
+    MsgBox "sum=" . p.Sum() . "  Kind=" . Point3.Kind . "  z=" . p.z
+    MsgBox "Type(p)= " . Type(p) . "  IsObject= " . IsObject(p)
+}
+
+; --- Hotstring de prueba ---------------------------------------------------
+::ark::AutoRustKey
+:*:sig::ARK

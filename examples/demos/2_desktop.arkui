@@ -1,0 +1,2061 @@
+arkui 3
+
+; Demo 2: a whole desktop inside one window.
+; The wallpaper is the window; everything that floats over it is a panel.
+; A panel with `drag-strip` is a window the user can move.
+
+window {
+  title: "ARK - Desktop"
+  width: 1360
+  height: 800
+  min-width: 1040
+  min-height: 660
+  caption: false
+  theme: light
+  on.size: OnSize
+  on.close: OnClose
+}
+grid root {
+  rows: 1
+  columns: 1
+  padding: 0
+  control picture wall {
+    text: ""
+    class: wall
+    width: fill
+    height: fill
+  }
+}
+
+; --- The next wallpaper fades in here, over the current one ----------------
+panel fade {
+  width: 800
+  height: 600
+  position: top-left
+  follow-window: false
+  visible: true
+  class: fade
+  grid fade_g {
+    rows: 1
+    columns: 1
+    padding: 0
+    control picture wall_next {
+      text: "<svg viewBox='0 0 1 1'></svg>"
+      class: next
+      width: fill
+      height: fill
+    }
+  }
+}
+
+; --- Widgets ---------------------------------------------------------------
+panel widgets {
+  width: 336
+  height: 810
+  position: top-left
+  follow-window: false
+  visible: true
+  class: ghost
+  stack vertical widgets_s {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 0
+    grid w_top {
+      rows: 1
+      columns: 2
+      gap: 12
+      padding: 0
+      width: fill
+      height: 20%
+      control picture clock {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+      }
+      control picture weather {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+      }
+    }
+    stack vertical w_cal {
+      class: card
+      width: fill
+      height: 30%
+      spacing: 4
+      padding: 14
+      stack horizontal cal_head {
+        width: fill
+        height: 30
+        spacing: 2
+        padding: 0
+        align: center
+        control text cal_title {
+          text: ""
+          class: month
+          width: fill
+          height: 28
+        }
+        control button cal_prev {
+          text: "‹"
+          class: plain arrow
+          width: 32
+          height: 28
+          on.click: MonthMove
+          tooltip: "Previous month"
+        }
+        control button cal_today {
+          text: "Today"
+          class: plain
+          width: 58
+          height: 28
+          on.click: MonthMove
+        }
+        control button cal_next {
+          text: "›"
+          class: plain arrow
+          width: 32
+          height: 28
+          on.click: MonthMove
+          tooltip: "Next month"
+        }
+      }
+      control picture cal_days {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+        width: fill
+        height: fill
+      }
+    }
+    stack vertical w_paper {
+      class: card
+      width: fill
+      height: 14%
+      spacing: 8
+      padding: 12
+      stack horizontal paper_head {
+        width: fill
+        height: 28
+        spacing: 8
+        padding: 0
+        align: center
+        control text paper_title {
+          text: "Wallpaper"
+          class: heading
+          width: fill
+          height: 26
+        }
+        control button paper_auto {
+          text: "Automatic"
+          class: pill
+          width: 92
+          height: 26
+          on.click: AutoWall
+          tooltip: "Follows the time of day"
+        }
+      }
+      grid paper_shots {
+        rows: 1
+        columns: 4
+        gap: 10
+        padding: 2
+        width: fill
+        height: fill
+        control button p_dawn {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Dawn"
+        }
+        control button p_noon {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Noon"
+        }
+        control button p_sunset {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Sunset"
+        }
+        control button p_night {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Night"
+        }
+      }
+    }
+    stack horizontal w_player {
+      class: glass
+      width: fill
+      height: 10%
+      spacing: 12
+      padding: 12
+      align: center
+      control picture w_cover {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+        width: 54
+        height: 54
+      }
+      stack vertical w_info {
+        width: fill
+        height: 52
+        spacing: 2
+        padding: 0
+        control text w_song {
+          text: ""
+          class: song_name
+          width: fill
+          height: 20
+        }
+        control text w_state {
+          text: ""
+          class: song_state
+          width: fill
+          height: 18
+        }
+        control progress w_bar {
+          class: track
+          width: fill
+          height: 5
+        }
+      }
+      control button w_play {
+        text: ""
+        class: media
+        icon-size: 24
+        width: 36
+        height: 44
+        on.click: PlayPause
+        tooltip: "Play / pause"
+      }
+      control button w_skip {
+        text: ""
+        class: media
+        icon-size: 20
+        width: 36
+        height: 44
+        on.click: NextSong
+        tooltip: "Next song"
+      }
+    }
+    grid w_low {
+      rows: 1
+      columns: 2
+      gap: 12
+      padding: 0
+      width: fill
+      height: fill
+      control picture moon {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+      }
+      control picture year {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+      }
+    }
+  }
+}
+
+; --- Windows ----------------------------------------------------------------
+panel win_files {
+  width: 660
+  height: 430
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_files
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical files_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal files_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button files_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button files_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button files_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text files_title {
+        text: "Files"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text files_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical files_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      stack horizontal files_row {
+        width: fill
+        height: fill
+        spacing: 14
+        padding: 0
+        stack vertical files_side {
+          width: 132
+          height: fill
+          spacing: 4
+          padding: 0
+          control text files_h {
+            text: "Places"
+            class: heading
+            width: fill
+            height: 26
+          }
+          control button pl_desktop {
+            text: "Desktop"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+          control button pl_documents {
+            text: "Documents"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+          control button pl_pictures {
+            text: "Pictures"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+          control button pl_music {
+            text: "Music"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+          control button pl_downloads {
+            text: "Downloads"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+          control button pl_demos {
+            text: "ARK demos"
+            class: place
+            width: fill
+            height: 34
+            icon-size: 20
+            text-align: left
+            on.click: OpenPlace
+          }
+        }
+        stack vertical files_main {
+          width: fill
+          height: fill
+          spacing: 8
+          padding: 0
+          stack horizontal files_bar {
+            width: fill
+            height: 30
+            spacing: 8
+            padding: 0
+            align: center
+            control button files_up {
+              text: "↑"
+              class: plain arrow
+              width: 32
+              height: 28
+              on.click: FolderUp
+              tooltip: "Parent folder"
+            }
+            control text files_path {
+              text: ""
+              class: note
+              width: fill
+              height: 28
+            }
+          }
+          control listview files_lv {
+            text: "Name|Modified|Size"
+            class: list
+            width: fill
+            height: fill
+            on.doubleclick: OpenFile
+          }
+        }
+      }
+    }
+  }
+}
+
+panel win_browser {
+  width: 600
+  height: 360
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_browser
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical browser_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal browser_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button browser_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button browser_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button browser_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text browser_title {
+        text: "Browser"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text browser_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical browser_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      control text browser_h {
+        text: "Favorites"
+        class: heading
+        width: fill
+        height: 24
+      }
+      grid sites {
+        rows: 2
+        columns: 3
+        gap: 8
+        padding: 0
+        width: fill
+        height: fill
+        control button site_1 {
+          text: "Wikipedia"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+        control button site_2 {
+          text: "YouTube"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+        control button site_3 {
+          text: "GitHub"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+        control button site_4 {
+          text: "OpenStreetMap"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+        control button site_5 {
+          text: "MDN"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+        control button site_6 {
+          text: "Archive"
+          class: tile
+          icon-size: 52
+          icon-align: center
+          on.click: OpenSite
+        }
+      }
+      control text browser_n {
+        text: "Sites open in your own browser."
+        class: note
+        width: fill
+        height: 20
+      }
+    }
+  }
+}
+
+panel win_mail {
+  width: 620
+  height: 400
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_mail
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical mail_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal mail_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button mail_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button mail_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button mail_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text mail_title {
+        text: "Mail"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text mail_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical mail_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      stack horizontal mail_row {
+        width: fill
+        height: fill
+        spacing: 14
+        padding: 0
+        control listbox mail_list {
+          text: ""
+          class: list
+          width: 200
+          height: fill
+          on.change: ReadMail
+        }
+        control htmlview mail_view {
+          text: ""
+          class: paper
+          width: fill
+          height: fill
+        }
+      }
+      control text mail_n {
+        text: "Sample mail."
+        class: note
+        width: fill
+        height: 20
+      }
+    }
+  }
+}
+
+panel win_messages {
+  width: 400
+  height: 470
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_messages
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical messages_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal messages_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button messages_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button messages_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button messages_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text messages_title {
+        text: "Messages"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text messages_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical messages_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      control htmlview chat {
+        text: ""
+        class: paper
+        width: fill
+        height: fill
+      }
+      stack horizontal chat_row {
+        width: fill
+        height: 42
+        spacing: 8
+        padding: 0
+        control edit chat_text {
+          text: ""
+          placeholder: "Write a message"
+          class: field round
+          width: fill
+          height: 42
+          on.submit: SendChat
+        }
+        control button chat_send {
+          text: "Send"
+          class: primary
+          width: 84
+          height: 42
+          on.click: SendChat
+        }
+      }
+      control text chat_n {
+        text: "Demo chat: nothing leaves this window."
+        class: note
+        width: fill
+        height: 18
+      }
+    }
+  }
+}
+
+panel win_calendar {
+  width: 470
+  height: 430
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_calendar
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical calendar_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal calendar_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button calendar_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button calendar_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button calendar_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text calendar_title {
+        text: "Calendar"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text calendar_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical calendar_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      stack horizontal big_head {
+        width: fill
+        height: 30
+        spacing: 2
+        padding: 0
+        align: center
+        control text big_title {
+          text: ""
+          class: month
+          width: fill
+          height: 28
+        }
+        control button big_prev {
+          text: "‹"
+          class: plain arrow
+          width: 32
+          height: 28
+          on.click: MonthMove
+          tooltip: "Previous month"
+        }
+        control button big_today {
+          text: "Today"
+          class: plain
+          width: 58
+          height: 28
+          on.click: MonthMove
+        }
+        control button big_next {
+          text: "›"
+          class: plain arrow
+          width: 32
+          height: 28
+          on.click: MonthMove
+          tooltip: "Next month"
+        }
+      }
+      control picture big_days {
+        text: "<svg viewBox='0 0 1 1'></svg>"
+        class: wall
+        width: fill
+        height: fill
+      }
+    }
+  }
+}
+
+panel win_photos {
+  width: 690
+  height: 520
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_photos
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical photos_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal photos_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button photos_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button photos_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button photos_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text photos_title {
+        text: "Photos"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text photos_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical photos_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      stack horizontal photos_bar {
+        width: fill
+        height: 32
+        spacing: 8
+        padding: 0
+        align: center
+        control text photos_h {
+          text: "Lake and mountains"
+          class: heading
+          width: fill
+          height: 26
+        }
+        control button photos_new {
+          text: "New landscape"
+          class: primary
+          width: 136
+          height: 32
+          on.click: NewLandscape
+          tooltip: "Grows other mountains"
+        }
+      }
+      grid photos_g {
+        rows: 2
+        columns: 3
+        gap: 12
+        padding: 4
+        width: fill
+        height: fill
+        control button f_dawn {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Dawn"
+        }
+        control button f_noon {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Noon"
+        }
+        control button f_sunset {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Sunset"
+        }
+        control button f_night {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Night"
+        }
+        control button f_aurora {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Aurora"
+        }
+        control button f_winter {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Winter"
+        }
+      }
+      control text photos_n {
+        text: "Click a picture to use it as the wallpaper."
+        class: note
+        width: fill
+        height: 20
+      }
+    }
+  }
+}
+
+panel win_music {
+  width: 430
+  height: 366
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_music
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical music_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal music_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button music_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button music_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button music_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text music_title {
+        text: "Music"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text music_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical music_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      stack horizontal m_player {
+        class: bare
+        width: fill
+        height: 78
+        spacing: 12
+        padding: 12
+        align: center
+        control picture m_cover {
+          text: "<svg viewBox='0 0 1 1'></svg>"
+          class: wall
+          width: 54
+          height: 54
+        }
+        stack vertical m_info {
+          width: fill
+          height: 52
+          spacing: 2
+          padding: 0
+          control text m_song {
+            text: ""
+            class: song_name
+            width: fill
+            height: 20
+          }
+          control text m_state {
+            text: ""
+            class: song_state
+            width: fill
+            height: 18
+          }
+          control progress m_bar {
+            class: track
+            width: fill
+            height: 5
+          }
+        }
+        control button m_play {
+          text: ""
+          class: media
+          icon-size: 24
+          width: 36
+          height: 44
+          on.click: PlayPause
+          tooltip: "Play / pause"
+        }
+        control button m_skip {
+          text: ""
+          class: media
+          icon-size: 20
+          width: 36
+          height: 44
+          on.click: NextSong
+          tooltip: "Next song"
+        }
+      }
+      control button song_1 {
+        text: ""
+        class: song
+        width: fill
+        height: 46
+        text-align: left
+        on.click: PickSong
+      }
+      control button song_2 {
+        text: ""
+        class: song
+        width: fill
+        height: 46
+        text-align: left
+        on.click: PickSong
+      }
+      control button song_3 {
+        text: ""
+        class: song
+        width: fill
+        height: 46
+        text-align: left
+        on.click: PickSong
+      }
+      stack horizontal vol_row {
+        width: fill
+        height: 30
+        spacing: 10
+        padding: 0
+        align: center
+        control text vol_l {
+          text: "Volume"
+          class: song_state
+          width: 60
+          height: 24
+        }
+        control slider volume {
+          value: 70
+          class: slider
+          width: fill
+          height: 24
+          on.change: OnVolume
+        }
+      }
+    }
+  }
+}
+
+panel win_notes {
+  width: 440
+  height: 400
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_notes
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical notes_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal notes_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button notes_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button notes_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button notes_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text notes_title {
+        text: "Notes"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text notes_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical notes_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control edit notes_text {
+        text: ""
+        rows: 12
+        class: notes
+        width: fill
+        height: fill
+        on.change: OnNotes
+      }
+    }
+  }
+}
+
+panel win_calc {
+  width: 290
+  height: 430
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_calc
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical calc_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal calc_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button calc_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button calc_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button calc_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text calc_title {
+        text: "Calculator"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text calc_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical calc_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 12
+      control text calc_out {
+        text: "0"
+        class: calc_out
+        width: fill
+        height: 58
+        text-align: right
+      }
+      grid calc_keys {
+        rows: 5
+        columns: 4
+        gap: 8
+        padding: 0
+        width: fill
+        height: fill
+        control button k1 {
+          text: "C"
+          class: key
+          row: 0
+          column: 0
+          on.click: OnKey
+        }
+        control button k2 {
+          text: "±"
+          class: key
+          row: 0
+          column: 1
+          on.click: OnKey
+        }
+        control button k3 {
+          text: "%"
+          class: key
+          row: 0
+          column: 2
+          on.click: OnKey
+        }
+        control button k4 {
+          text: "÷"
+          class: key op
+          row: 0
+          column: 3
+          on.click: OnKey
+        }
+        control button k5 {
+          text: "7"
+          class: key
+          row: 1
+          column: 0
+          on.click: OnKey
+        }
+        control button k6 {
+          text: "8"
+          class: key
+          row: 1
+          column: 1
+          on.click: OnKey
+        }
+        control button k7 {
+          text: "9"
+          class: key
+          row: 1
+          column: 2
+          on.click: OnKey
+        }
+        control button k8 {
+          text: "×"
+          class: key op
+          row: 1
+          column: 3
+          on.click: OnKey
+        }
+        control button k9 {
+          text: "4"
+          class: key
+          row: 2
+          column: 0
+          on.click: OnKey
+        }
+        control button k10 {
+          text: "5"
+          class: key
+          row: 2
+          column: 1
+          on.click: OnKey
+        }
+        control button k11 {
+          text: "6"
+          class: key
+          row: 2
+          column: 2
+          on.click: OnKey
+        }
+        control button k12 {
+          text: "−"
+          class: key op
+          row: 2
+          column: 3
+          on.click: OnKey
+        }
+        control button k13 {
+          text: "1"
+          class: key
+          row: 3
+          column: 0
+          on.click: OnKey
+        }
+        control button k14 {
+          text: "2"
+          class: key
+          row: 3
+          column: 1
+          on.click: OnKey
+        }
+        control button k15 {
+          text: "3"
+          class: key
+          row: 3
+          column: 2
+          on.click: OnKey
+        }
+        control button k16 {
+          text: "+"
+          class: key op
+          row: 3
+          column: 3
+          on.click: OnKey
+        }
+        control button k17 {
+          text: "0"
+          class: key
+          row: 4
+          column: 0
+          column-span: 2
+          on.click: OnKey
+        }
+        control button k18 {
+          text: "."
+          class: key
+          row: 4
+          column: 2
+          on.click: OnKey
+        }
+        control button k19 {
+          text: "="
+          class: key op
+          row: 4
+          column: 3
+          on.click: OnKey
+        }
+      }
+    }
+  }
+}
+
+panel win_settings {
+  width: 580
+  height: 540
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_settings
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical settings_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal settings_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button settings_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button settings_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button settings_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text settings_title {
+        text: "Settings"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text settings_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical settings_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      control text set_h {
+        text: "Wallpaper"
+        class: heading
+        width: fill
+        height: 24
+      }
+      grid set_g {
+        rows: 2
+        columns: 3
+        gap: 12
+        padding: 4
+        width: fill
+        height: fill
+        control button s_dawn {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Dawn"
+        }
+        control button s_noon {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Noon"
+        }
+        control button s_sunset {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Sunset"
+        }
+        control button s_night {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Night"
+        }
+        control button s_aurora {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Aurora"
+        }
+        control button s_winter {
+          text: ""
+          class: shot
+          icon-size: fill
+          on.click: PickWall
+          tooltip: "Winter"
+        }
+      }
+      stack horizontal set_auto_row {
+        width: fill
+        height: 34
+        spacing: 10
+        padding: 0
+        align: center
+        control text set_auto_l {
+          text: "Change the wallpaper with the time of day"
+          class: label
+          width: fill
+          height: 24
+        }
+        control toggle set_auto {
+          text: ""
+          class: switch
+          width: 48
+          height: 26
+          on.change: OnSetting
+        }
+      }
+      stack horizontal set_zoom_row {
+        width: fill
+        height: 34
+        spacing: 10
+        padding: 0
+        align: center
+        control text set_zoom_l {
+          text: "Enlarge the dock icons under the mouse"
+          class: label
+          width: fill
+          height: 24
+        }
+        control toggle set_zoom {
+          text: ""
+          class: switch
+          width: 48
+          height: 26
+          on.change: OnSetting
+        }
+      }
+      stack horizontal set_size_row {
+        width: fill
+        height: 34
+        spacing: 10
+        padding: 0
+        align: center
+        control text set_size_l {
+          text: "Dock size"
+          class: label
+          width: fill
+          height: 24
+        }
+        control slider set_size {
+          min: 42
+          max: 64
+          value: 54
+          class: slider
+          width: 170
+          height: 24
+          on.change: OnSetting
+        }
+      }
+    }
+  }
+}
+
+panel win_about {
+  width: 400
+  height: 300
+  position: top-left
+  follow-window: false
+  drag-strip: 42
+  class: win win_about
+  on.activate: OnActivate
+  on.move: OnMove
+  on.doubleclick: OnTitleDouble
+  stack vertical about_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 1
+    stack horizontal about_head {
+      class: titlebar
+      width: fill
+      height: 42
+      spacing: 0
+      padding: 0 8 0 8
+      align: center
+      control button about_x {
+        text: "×"
+        class: lamp red
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Close"
+      }
+      control button about_m {
+        text: "–"
+        class: lamp yellow
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Minimize"
+      }
+      control button about_z {
+        text: "+"
+        class: lamp green
+        width: 26
+        height: 36
+        tab-stop: false
+        on.click: OnLight
+        tooltip: "Zoom"
+      }
+      control text about_title {
+        text: "About"
+        class: win_title
+        width: fill
+        height: 36
+        text-align: center
+      }
+      control text about_pad {
+        text: ""
+        width: 78
+        height: 36
+      }
+    }
+    stack vertical about_body {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 18
+      control picture about_logo {
+        text: "<svg viewBox='0 0 24 20'><path d='M1 18 9 3l4 7 2.5-3.5L23 18z' fill='#1f6fe5'/></svg>"
+        class: wall
+        width: fill
+        height: 64
+      }
+      control text about_h {
+        text: "ARK Desktop"
+        class: heading
+        width: fill
+        height: 26
+        text-align: center
+      }
+      control text about_t {
+        text: "Drag a window by its title bar; drop it on an edge to snap it. Red closes, yellow minimizes and green zooms. Escape closes the active window. Right-click the wallpaper for more."
+        wrap: true
+        class: label
+        width: fill
+        height: fill
+        text-align: center
+      }
+    }
+  }
+}
+
+; --- Top bar ----------------------------------------------------------------
+panel bar {
+  width: 1200
+  height: 32
+  position: top-left
+  follow-window: false
+  visible: true
+  class: bar
+  stack horizontal bar_s {
+    width: fill
+    height: fill
+    spacing: 4
+    padding: 0 6 0 8
+    align: center
+    control button b_about {
+      text: ""
+      class: menu
+      icon: "<svg viewBox='0 0 24 24'><path d='M1 20 9 5l4 7 2.5-3.5L23 20z' fill='#fff'/></svg>"
+      icon-size: 18
+      width: 34
+      height: 26
+      on.click: BarClick
+      tooltip: "About this desktop"
+    }
+    control text b_active {
+      text: "Desktop"
+      class: active_app
+      width: 110
+      height: 26
+    }
+    control button b_next {
+      text: "Change wallpaper"
+      class: menu
+      width: 140
+      height: 26
+      on.click: BarClick
+    }
+    control button b_close {
+      text: "Close windows"
+      class: menu
+      width: 118
+      height: 26
+      on.click: BarClick
+    }
+    control text b_gap {
+      text: ""
+      width: fill
+      height: 26
+    }
+    control text b_stamp {
+      text: ""
+      class: stamp
+      width: 170
+      height: 26
+      text-align: right
+    }
+    control button b_full {
+      text: ""
+      class: menu
+      icon: "<svg viewBox='0 0 24 24'><path d='M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+      icon-size: 16
+      width: 34
+      height: 26
+      on.click: BarClick
+      tooltip: "Show or hide the taskbar"
+    }
+    control button b_min {
+      text: ""
+      class: menu
+      icon: "<svg viewBox='0 0 24 24'><path d='M5 12h14' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+      icon-size: 16
+      width: 34
+      height: 26
+      on.click: BarClick
+      tooltip: "Minimize"
+    }
+    control button b_quit {
+      text: ""
+      class: menu
+      icon: "<svg viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+      icon-size: 16
+      width: 34
+      height: 26
+      on.click: BarClick
+      tooltip: "Exit"
+    }
+  }
+}
+
+; --- Dock: the script places the icons, `magnify` in the skin grows them ----
+panel dockp {
+  width: 940
+  height: 204
+  position: top-left
+  follow-window: false
+  visible: true
+  class: ghost
+  stack vertical dock_all {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 0
+    stack vertical dock {
+      class: dock
+      width: 640
+      height: 74
+      spacing: 0
+      padding: 0
+      stack horizontal dock_icons {
+        width: fill
+        height: 54
+        spacing: 9
+        padding: 0
+        control button d_files {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Files"
+        }
+        control button d_browser {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Browser"
+        }
+        control button d_mail {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Mail"
+        }
+        control button d_messages {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Messages"
+        }
+        control button d_calendar {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Calendar"
+        }
+        control button d_photos {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Photos"
+        }
+        control button d_music {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Music"
+        }
+        control button d_notes {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Notes"
+        }
+        control button d_calc {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Calculator"
+        }
+        control button d_settings {
+          text: ""
+          class: app
+          icon-size: fill
+          width: 54
+          height: 54
+          on.click: DockClick
+          tooltip: "Settings"
+        }
+      }
+      stack horizontal dock_dots {
+        width: fill
+        height: 6
+        spacing: 9
+        padding: 0
+        control text dot_files {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_browser {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_mail {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_messages {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_calendar {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_photos {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_music {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_notes {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_calc {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+        control text dot_settings {
+          text: ""
+          class: dot
+          width: 5
+          height: 5
+        }
+      }
+    }
+  }
+}

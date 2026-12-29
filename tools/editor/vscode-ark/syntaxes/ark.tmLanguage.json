@@ -1,0 +1,35 @@
+{
+  "scopeName": "source.ark",
+  "name": "AutoRustKey",
+  "patterns": [
+    { "include": "#comments" },
+    { "name": "meta.preprocessor.ark", "match": "^\\s*(#\\w+)\\b(.*)$", "captures": { "1": { "name": "keyword.control.directive.ark" }, "2": { "name": "string.unquoted.directive.ark" } } },
+    { "name": "meta.hotkey.ark", "match": "^\\s*([^\\s:;][^:]*?)(::)(?=\\s*($|\\{|;))", "captures": { "1": { "name": "entity.name.function.hotkey.ark" }, "2": { "name": "punctuation.separator.hotkey.ark" } } },
+    { "name": "meta.hotstring.ark", "match": "^\\s*(:[^:]*:)([^:]+)(::)", "captures": { "1": { "name": "keyword.other.hotstring-options.ark" }, "2": { "name": "string.unquoted.hotstring.ark" }, "3": { "name": "punctuation.separator.hotkey.ark" } } },
+    { "match": "(?i)^\\s*(class)\\s+(\\w+)(?:\\s+(extends)\\s+(\\w+))?", "captures": { "1": { "name": "storage.type.class.ark" }, "2": { "name": "entity.name.type.class.ark" }, "3": { "name": "storage.modifier.ark" }, "4": { "name": "entity.other.inherited-class.ark" } } },
+    { "match": "^\\s*(?:(?i:static)\\s+)?([A-Za-z_]\\w*)(?=\\([^)]*\\)\\s*(\\{|$|=>))", "captures": { "1": { "name": "entity.name.function.ark" } } },
+    { "include": "#strings" },
+    { "name": "keyword.control.ark", "match": "(?i)\\b(if|else|while|loop|for|in|until|break|continue|return|try|catch|finally|throw|switch|case|default|goto|as)\\b" },
+    { "name": "storage.modifier.ark", "match": "(?i)\\b(global|local|static)\\b" },
+    { "name": "constant.language.ark", "match": "(?i)\\b(true|false|unset|this|super)\\b" },
+    { "name": "keyword.operator.word.ark", "match": "(?i)\\b(and|or|not|is|contains)\\b" },
+    { "name": "variable.language.builtin.ark", "match": "\\bA_\\w+\\b" },
+    { "name": "constant.numeric.ark", "match": "\\b(0x[0-9A-Fa-f]+|\\d+(\\.\\d+)?([eE][+-]?\\d+)?)\\b" },
+    { "name": "keyword.operator.ark", "match": ":=|=>|\\+=|-=|\\*=|/=|\\.=|\\?\\?|==|!=|<=|>=|&&|\\|\\||[-+*/<>=!~&|^.?:]" },
+    { "match": "\\b([A-Za-z_]\\w*)(?=\\()", "captures": { "1": { "name": "support.function.ark" } } }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.block.ark", "begin": "^\\s*/\\*", "end": "\\*/" },
+        { "name": "comment.line.semicolon.ark", "match": "(^|\\s);.*$" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.ark", "begin": "\"", "end": "\"", "patterns": [ { "name": "constant.character.escape.ark", "match": "`." } ] },
+        { "name": "string.quoted.single.ark", "begin": "'", "end": "'", "patterns": [ { "name": "constant.character.escape.ark", "match": "`." } ] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,892 @@
+; Inspector: everything that can be seen of a window and its controls.
+;
+; Follow mouse: the list shows the window and the control underneath.
+; F8                freezes or follows. When freezing it frames the control in red.
+; Double click      on a row, copies that full value.
+; Show controls     lists all the controls of the window; double click copies its line.
+; Record macro      records what is done in other programs and builds a script that
+;                   repeats it. Ctrl+F8 stops recording.
+;
+; The copied lines are pasted as they are in a script. See docs/UIA.md.
+
+#ArkUI "inspector.arkui"
+#Include ..\..\examples\demos\Lib\macros.ark
+
+CoordMode("Mouse", "Screen")   ; MouseGetPos in screen coordinates
+OWN_PID := DllCall("kernel32\GetCurrentProcessId")
+; The rows of each column, in order. The ones with no key are titles.
+LEFT_ROWS := [["", "WINDOW"], ["title", "Title"], ["class", "Class"], ["exe", "Program"]
+    , ["", "CONTROL"], ["type", "Type"], ["name", "Name"], ["value", "Value"], ["enabled", "Enabled"]
+    , ["help", "Help"], ["controlClass", "Class"], ["classnn", "ClassNN"], ["automationId", "AutomationId"], ["controlPos", "Position"]]
+RIGHT_ROWS := [["", "MOUSE"], ["mouseScreen", "Screen"], ["mouseWindow", "Window"], ["mouseClient", "Client"], ["color", "Color"]
+    , ["", "MORE FROM THE WINDOW"], ["path", "Path"], ["pid", "PID"], ["id", "ID (hwnd)"], ["pos", "Position"]
+    , ["client", "Client"], ["state", "State"], ["style", "Style"], ["text", "Texts"]]
+data := Map()        ; the last thing read, complete
+element := 0         ; the control being shown
+window := 0
+seen := Map()        ; what is already written in each row, by key
+controls := []
+under := 0             ; control under the mouse, with the way to find it
+recording := false, steps := [], field := 0, last := 0, inList := false
+points := []          ; clicks by position, to name them at the end
+typed := 0         ; the last thing written in that program
+
+SKIN := A_ScriptDir "\inspector-dark.arkskin"
+; The main window is in inspector.arkui (GDI+, dark skin).
+ArkUI.LoadSkin(SKIN)
+g := ArkUI
+WinSetAlwaysOnTop(1, g)
+follow := g["follow"], status := g["status"], notice := g["notice"]
+lv1 := g["lv1"], lv2 := g["lv2"], line1 := g["line1"], line2 := g["line2"]
+follow.Value := 1
+line1.Opt("+ReadOnly"), line2.Opt("+ReadOnly")
+for pair in [[lv1, LEFT_ROWS], [lv2, RIGHT_ROWS]] {
+    pair[1].Opt("-Hdr")
+    pair[1].ModifyCol(1, "80 Muted")
+    pair[1].ModifyCol(2, "160")
+    pair[1].Stretch := true
+    for i, f in pair[2] {
+        pair[1].Add("", f[2], "")
+        if (f[1] = "")
+            pair[1].Modify(i, "Group")
+    }
+}
+follow.OnEvent("Click", (*) => Banner())
+lv1.OnEvent("DoubleClick", (c, *) => CopyRow(c, LEFT_ROWS))
+lv2.OnEvent("DoubleClick", (c, *) => CopyRow(c, RIGHT_ROWS))
+g.Show()
+Banner()
+SetTimer(Refresh, 300)
+
+F8:: {
+    if recording
+        return
+    follow.Value := !follow.Value
+    Banner()
+    if (!follow.Value and IsObject(element))
+        try element.Highlight(600)
+}
+
+Quit(*) => ExitApp()
+CopyLine1(*) => Copy(line1.Text)
+CopyLine2(*) => Copy(line2.Text)
+
+Banner(text := "") {
+    status.Text := follow.Value ? "●  Live" : "❚❚  Frozen"
+    status.Class := follow.Value ? "live" : "frozen"
+    if (text = "")
+        text := follow.Value ? "F8 freezes · double click copies" : "F8 follows the mouse again"
+    notice.Text := text
+}
+
+Copy(text) {
+    if (text = "")
+        return
+    A_Clipboard := text
+    Banner("Copied: " . OneLine(text, 40))
+}
+
+CopyRow(ctrl, rows) {
+    row := ctrl.GetNext()
+    if (row and rows[row][1] != "")
+        Copy(data.Get(rows[row][1], ""))
+}
+
+CopyAll(*) {
+    text := ""
+    for rows in [LEFT_ROWS, RIGHT_ROWS]
+        for f in rows
+            text .= f[1] = "" ? "`n" . f[2] . "`n" : f[2] . ": " . data.Get(f[1], "") . "`n"
+    Copy(Trim(text, "`n") . "`n`n" . line1.Text . "`n" . line2.Text)
+}
+
+Refresh() {
+    global data, element, window
+    static busy := false
+    if (busy or recording or !follow.Value)
+        return
+    MouseGetPos(&x, &y, &win, &nn)
+    ; Over the Inspector itself, the last thing seen stays.
+    if (!win or WinGetPID("ahk_id " . win) = OWN_PID)
+        return
+    busy := true
+    try {
+        data := Map(), element := 0, window := win
+        ReadWindow(win)
+        ReadMouse(x, y, win)
+        ; A hung program is not asked anything: this would hang too.
+        if !IsResponding(win)
+            data["state"] := "Not responding"
+        else {
+            data["text"] := WinGetText("ahk_id " . win)
+            ReadControl(x, y, nn)
+        }
+    }
+    ShowData()
+    busy := false
+}
+
+; Windows 11 Explorer menus do not answer either: ARK 0.2.23 waits
+; for them forever.
+IsResponding(win) => !DllCall("user32\IsHungAppWindow", "Ptr", win) and WinGetClass("ahk_id " . win) != "Microsoft.UI.Content.PopupWindowSiteBridge"
+
+ReadWindow(win) {
+    t := "ahk_id " . win
+    data["title"] := WinGetTitle(t), data["class"] := WinGetClass(t)
+    data["exe"] := ExeName(win), data["path"] := ExePath(win)
+    data["pid"] := WinGetPID(t), data["id"] := win
+    WinGetPos(&x, &y, &w, &h, t)
+    data["pos"] := Box(x, y, w, h)
+    WinGetClientPos(&x, &y, &w, &h, t)
+    data["client"] := Box(x, y, w, h)
+    state := DllCall("user32\IsIconic", "Ptr", win) ? "Minimized" : DllCall("user32\IsZoomed", "Ptr", win) ? "Maximized" : "Normal"
+    if !DllCall("user32\IsWindowEnabled", "Ptr", win)
+        state .= ", disabled (is a dialog open?)"
+    ex := WinGetExStyle(t)
+    if (ex & 8)
+        state .= ", always on top"
+    data["state"] := state
+    data["style"] := Format("0x{:08X} · Ex 0x{:08X}", WinGetStyle(t), ex)
+}
+
+ReadMouse(x, y, win) {
+    data["mouseScreen"] := x . ", " . y
+    WinGetPos(&wx, &wy, &w, &h, "ahk_id " . win)
+    data["mouseWindow"] := (x - wx) . ", " . (y - wy)
+    WinGetClientPos(&wx, &wy, &w, &h, "ahk_id " . win)
+    data["mouseClient"] := (x - wx) . ", " . (y - wy)
+    try data["color"] := PixelGetColor(x, y, "RGB")
+}
+
+ReadControl(x, y, nn) {
+    global element
+    data["classnn"] := nn
+    InspectControl(x, y, window)
+    e := under.e
+    data["type"] := e.TypeName, data["name"] := e.Name
+    element := e
+    try data["value"] := e.Value
+    try data["enabled"] := e.IsEnabled ? "Yes" : "No"
+    try data["controlClass"] := e.ClassName
+    try data["automationId"] := e.AutomationId
+    r := e.Location
+    data["controlPos"] := Box(r.x, r.y, r.w, r.h)
+    data["help"] := HelpText(window)
+}
+
+; Sets `under` to the control at that point. If it is still the same, it is not redone.
+InspectControl(x, y, win, always := false) {
+    global under
+    e := UIA.ElementFromPoint(x, y)
+    r := e.Location, type := e.TypeName, name := e.Name
+    key := win . "|" . type . "|" . name . "|" . r.x . "|" . r.y . "|" . r.w . "|" . r.h
+    if (IsObject(under) and under.key == key) {
+        if (!IsObject(under.sel) and (IsControl(under.type) or IsField(under.type)))   ; the mouse stopped: now yes
+            under.sel := Selector(under.e, win)
+        return
+    }
+    where := WindowName(win)
+    ; If there was a click meanwhile, what was read may already be something else (the
+    ; menu closed): the previous one is valid.
+    if (recording and !always and ButtonDown())
+        return
+    parent := "", option := type = "ListItem"
+    try parent := e.Parent.TypeName
+    if (parent = "ComboBox")                        ; its button, its text: the whole list is valid
+        e := e.Parent, type := "ComboBox"
+    value := ""
+    if IsField(type)
+        try value := e.Value
+    ; In the main window going through the controls can take a second or more, and
+    ; a click made in that time would be read late: while recording it is left for when the
+    ; mouse stops on the control. In a dialog or a menu it is done right away, because the click can close it.
+    sel := recording and where = "" ? 0 : Selector(e, win)
+    under := {key: key, window: win, where: where, parent: parent, option: option, x: r.x, y: r.y, w: r.w, h: r.h, type: type, name: name, value: value, e: e, sel: sel}
+}
+
+; What the program writes in its status bar about the pointed button.
+HelpText(win) {
+    try {
+        bar := UIA.ElementFromHandle("ahk_id " . win).ElementExist({Type: "StatusBar"})
+        if IsObject(bar)
+            return bar.FindElement({Type: "Text"}).Name
+    }
+    return ""
+}
+
+ShowData() {
+    for pair in [[lv1, LEFT_ROWS], [lv2, RIGHT_ROWS]]
+        for i, f in pair[2] {
+            if (f[1] = "")
+                continue
+            text := OneLine(data.Get(f[1], ""), 200)
+            if (seen.Get(f[1], 0) !== text) {   ; only what changed, so it does not flicker
+                pair[1].Modify(i, "", f[2], text = "" ? "—" : text)   ; ARK 0.2.23 does not clear the cell with ""
+                seen[f[1]] := text
+            }
+        }
+    SetText(line1, "UIA.ElementFromHandle(" . Quoted(CurrentTitle()) . ")")
+    SetText(line2, IsObject(element) ? BuildLine(under.sel) : "")
+}
+
+SetText(ctrl, text) {
+    if (ctrl.Text !== text)
+        ctrl.Text := text
+}
+
+; The title, or the class if the window has none.
+CurrentTitle() {
+    t := data.Get("title", "")
+    return t != "" ? t : "ahk_class " . data.Get("class", "")
+}
+
+; The line for the script, with the steps of `Selector`.
+BuildLine(sel) {
+    line := "UIA.ElementFromHandle(" . Quoted(CurrentTitle()) . ")"
+    for c in sel
+        line .= ".FindElement(" . c . ")"
+    return line
+}
+
+; How to find a control from its window: list of conditions, each one inside
+; the previous one. If the control has no name or number (the buttons of many
+; bars), it is taken by its position inside the one that contains it.
+Selector(e, win) {
+    root := UIA.ElementFromHandle("ahk_id " . win), frame := root.Location
+    sel := []
+    Loop 8 {                                       ; goes up to the window itself
+        r := e.Location, type := e.TypeName
+        if (r.x = frame.x and r.y = frame.y and r.w = frame.w and r.h = frame.h)
+            break
+        id := e.AutomationId, name := e.Name
+        text := "{Type:" . Quoted(type)
+        parent := 0, c := {Type: type, cs: 0}
+        try parent := e.Parent
+        if !IsObject(parent)                        ; it is already the window
+            break
+        ; Classic bars give the button name only with the mouse over it.
+        if (parent.ClassName = "ToolbarWindow32")
+            c := {Type: type, scope: 2}
+        else if (name != "" and (InStr(" Button CheckBox RadioButton MenuItem TabItem ListItem TreeItem Hyperlink ToolBar ", " " . type . " ") or id = "" or id = "65535"))
+            c.Name := name, text .= ", Name:" . Quoted(name) . ", cs:0"
+        else if (id != "" and id != "65535")       ; 65535: Windows did not give it a number
+            c.AutomationId := id, text .= ", AutomationId:" . Quoted(id)
+        ; Its name is enough, and looking for it in a big program takes time.
+        if (c.HasProp("Name") and (type = "MenuItem" or type = "ToolBar")) {
+            sel.InsertAt(1, text . "}")
+            break
+        }
+        q := (c.HasProp("Name") or c.HasProp("AutomationId")) ? WhichOne(root.FindElements(c), r) : {n: 0}
+        if q.n {
+            sel.InsertAt(1, text . (q.total > 1 ? ", index:" . q.n : "") . "}")
+            break
+        }
+        q := WhichOne(parent.FindElements({Type: type, scope: 2}), r)
+        sel.InsertAt(1, "{Type:" . Quoted(type) . ", index:" . q.n . ", scope:2}")
+        e := parent
+    }
+    return sel
+}
+
+; Which one of the list is the one at that place.
+WhichOne(list, r) {
+    for i, other in list {
+        o := other.Location
+        if (o.x = r.x and o.y = r.y and o.w = r.w and o.h = r.h)
+            return {n: i, total: list.Length}
+    }
+    return {n: 0, total: list.Length}
+}
+
+ShowControls(*) {
+    global controls
+    if !window {
+        Banner("First put the mouse over a window.")
+        return
+    }
+    follow.Value := 0
+    Banner("Reading the controls...")
+    try {
+        controls := UIA.ElementFromHandle("ahk_id " . window).FindElements({})
+    } catch Error as e {
+        Banner("Could not read: " . e.Message)
+        return
+    }
+    rows2 := []
+    for c in controls {
+        type := "", name := "", value := "", enabled := ""
+        try {       ; a control can close while it is read
+            type := c.TypeName, name := c.Name
+            try value := c.Value
+            try enabled := c.IsEnabled ? "Yes" : "No"
+        }
+        rows2.Push([type, OneLine(name, 80), OneLine(value, 80), enabled])
+    }
+    ; Native Gui(), as in AutoHotkey v2.
+    v := Gui("+AlwaysOnTop +Resize", "Controls of " . OneLine(CurrentTitle(), 50))
+    v.Add("Text", "x10 y10 w620 h16", controls.Length . " controls · a click frames it · double click copies its line for the script")
+    list2 := v.Add("ListView", "x10 y32 w620 h378", ["TYPE", "NAME", "VALUE", "ENABLED"])
+    v.OnEvent("Size", (windowGui, minmax, w, h) => minmax = -1 ? 0 : list2.Move(, , w - 20, h - 42))
+    for i, width in ["100", "230", "190", "80"]
+        list2.ModifyCol(i, width)
+    for f in rows2
+        list2.Add("", f[1], f[2], f[3], f[4])
+    list2.OnEvent("ItemSelect", HighlightRow)
+    list2.OnEvent("DoubleClick", CopyControlLine)
+    v.Show("w640 h420")
+    Banner()
+}
+
+HighlightRow(ctrl, *) {
+    if row := ctrl.GetNext()
+        try controls[row].Highlight(400)
+}
+
+CopyControlLine(ctrl, *) {
+    if row := ctrl.GetNext()
+        try Copy(BuildLine(Selector(controls[row], window)))
+}
+
+Box(x, y, w, h) => x . ", " . y . " · " . w . " × " . h
+
+OneLine(text, length) {
+    text := Trim(RegExReplace(text, "\s*[\r\n]+\s*", " | "))
+    return StrLen(text) > length ? SubStr(text, 1, length) . "..." : text
+}
+
+; Between quotes, with the escapes a script needs.
+Quoted(text) {
+    text := StrReplace(text, "``", "````")
+    text := StrReplace(StrReplace(text, "`r", "``r"), "`n", "``n")
+    return '"' . StrReplace(text, '"', '``"') . '"'
+}
+
+; --- Macro recorder ------------------------------------------------------
+
+; Keys that are recorded. What is written in a field is not watched key by key:
+; the field is read when leaving it.
+MacroKeys() {
+    list := ["Enter", "Tab", "Escape", "Delete", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "F11", "F12"]
+    Loop Parse "abcdefghijklmnopqrstuvwxyz"
+        list.Push("^" . A_LoopField)
+    return list
+}
+
+; Some programs take a while to say which control each one is, and meanwhile what is done is lost.
+; There the point and the keys are recorded as they are, without asking anything.
+IsSlowApp(win) {
+    cls := WinGetClass("ahk_id " . win)
+    if (cls = "#32768")                          ; its menus are Windows' ones
+        cls := WinGetClass("A")
+    return RegExMatch(cls, "i)^[^:]*[0-9a-f]{3}0000\d?$")
+}
+
+; The other keys, which are only recorded in those programs. They pass straight to the program.
+SlowAppKeys() {
+    list := []
+    Loop Parse "abcdefghijklmnopqrstuvwxyz"
+        list.Push("~" . A_LoopField, "~+" . A_LoopField, "~!" . A_LoopField)
+    Loop Parse "0123456789ñ-.,+'¡<{}´``¿\/;=[]"
+        list.Push("~" . A_LoopField, "~+" . A_LoopField)
+    for t in ["Space", "Backspace", "Up", "Down", "Left", "Right", "Home", "End", "PgUp", "PgDn"]
+        list.Push("~" . t, "~+" . t)
+    list.Push("~+Tab")
+    for t in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "Dot", "Add", "Sub", "Mult", "Div"]
+        list.Push("~Numpad" . t)
+    return list
+}
+
+; Native Gui(), as in AutoHotkey v2.
+macroWindow := Gui("+AlwaysOnTop +Resize", "Macro")
+macroNotice := macroWindow.Add("Text", "x10 y10 w520 h16", "")
+macroEdit := macroWindow.Add("Edit", "x10 y32 w520 h336 -Wrap +HScroll", "")
+macroButtons := []
+recordButton := macroWindow.Add("Button", "x10 y384 w100 h28", "■  Stop")
+recordButton.OnEvent("Click", (*) => recording ? StopRecording() : StartRecording())
+macroButtons.Push(recordButton)
+macroButtons.Push(macroWindow.Add("Button", "x116 y384 w80 h28", "Clear"))
+macroButtons[-1].OnEvent("Click", ClearMacro)
+macroButtons.Push(macroWindow.Add("Button", "x202 y384 w80 h28", "Test"))
+macroButtons[-1].OnEvent("Click", TestMacro)
+macroButtons.Push(macroWindow.Add("Button", "x288 y384 w90 h28", "Save..."))
+macroButtons[-1].OnEvent("Click", SaveMacro)
+macroButtons.Push(macroWindow.Add("Button", "x384 y384 w80 h28", "Copy"))
+macroButtons[-1].OnEvent("Click", (*) => Copy(macroEdit.Text))
+macroWindow.OnEvent("Close", CloseMacro)
+macroWindow.OnEvent("Size", ResizeMacro)
+macroWindow.Show("w540 h420 Hide")
+macroWindow.Opt("+MinSize")
+
+ResizeMacro(windowGui, minmax, w, h) {
+    if (minmax = -1)
+        return
+    macroNotice.Move(, , w - 20)
+    macroEdit.Move(, , w - 20, h - 84)
+    for b in macroButtons
+        b.Move(, h - 36)
+}
+
+StartRecording(*) {
+    global recording, steps, field, last, recordedExe, points, typed
+    steps := [], field := 0, last := 0, recordedExe := "", points := [], typed := 0
+    macroEdit.Text := ""
+    macroNotice.Text := "Recording. Do the steps in the other program; Ctrl+F8 stops."
+    recordButton.Text := "■  Stop"
+    macroWindow.Title := "Recording - Ctrl+F8 stops"   ; what is read in the taskbar
+    g.Hide()
+    macroWindow.Show("Minimize")
+    MinimizeOwnWindows()
+    Hotkey("~LButton", RecordedClick, "On")
+    Hotkey("~RButton", RecordedClick, "On")
+    for t in MacroKeys()
+        Hotkey(t, RecordedKey, "On")
+    for t in SlowAppKeys()
+        try Hotkey(t, SlowAppKey, "On")              ; the ones this keyboard does not have, not
+    recording := true
+    SetTimer(WatchInput, 60)
+}
+
+; Minimizes all the Inspector windows, so they do not cover the other program.
+MinimizeOwnWindows() {
+    for w in WinGetList()
+        if (IsOwn(w) and WinGetClass("ahk_id " . w) ~= "^(ArkGuiWindow|AutoHotkeyGUI)$")
+            WinMinimize("ahk_id " . w)
+}
+
+^F8::StopRecording()
+
+StopRecording() {
+    global recording
+    if !recording
+        return
+    FinishField(true)
+    recording := false
+    SetTimer(WatchInput, 0)
+    Hotkey("~LButton", "Off")
+    Hotkey("~RButton", "Off")
+    for t in MacroKeys()
+        Hotkey(t, "Off")
+    for t in SlowAppKeys()
+        try Hotkey(t, "Off")
+    NamePoints()
+    recordButton.Text := "●  Record"
+    macroWindow.Title := "Macro"
+    macroNotice.Text := steps.Length . " steps. You can edit it here before testing or saving."
+    macroEdit.Text := MacroText()
+    ; A dialog left open blocks the program and the macro cannot start.
+    if (recordedExe != "") {
+        global currentProgram := recordedExe
+        if (dialog := OpenDialogTitle(""))
+            macroNotice.Text := steps.Length . ' steps. Before testing, close "' . dialog . '".'
+    }
+    macroWindow.Show("Restore")
+}
+
+; Discards what was recorded, finished or not. The window is ready to record again.
+ClearMacro(*) {
+    global steps, field, recordedExe
+    field := 0
+    StopRecording()
+    steps := [], recordedExe := ""
+    macroEdit.Text := ""
+    macroNotice.Text := 'No steps. "Record" starts a new macro.'
+}
+
+CloseMacro(*) {
+    StopRecording()
+    macroWindow.Hide()
+    g.Show()
+}
+
+; The script: only the steps. The functions they use are in Lib\macros.ark.
+MacroText() {
+    text := "; Macro recorded with the Window Inspector. Ctrl+F8 stops it.`n#Include <macros>`n`n"
+    for p in steps
+        text .= p . "`n"
+    return text . "ExitApp`n"
+}
+
+; The folder of ark.exe, where the library works for macros from anywhere.
+ArkFolder() => RegExReplace(A_AhkPath, "\\[^\\]*$")
+
+LibraryPath() {
+    for folder in [A_ScriptDir, ArkFolder(), A_ScriptDir . "\..\..\examples\demos"]
+        if FileExist(folder . "\Lib\macros.ark")
+            return folder . "\Lib\macros.ark"
+    throw Error("Lib\macros.ark is missing next to the Inspector.")
+}
+
+TestMacro(*) {
+    global testPid
+    StopRecording()
+    if (macroEdit.Text = "")
+        return
+    filePath := A_Temp . "\macro_test.ark"
+    WriteFile(filePath, StrReplace(macroEdit.Text, "#Include <macros>", '#Include "' . LibraryPath() . '"'))
+    MinimizeOwnWindows()
+    Run('"' . A_AhkPath . '" "' . filePath . '"', , , &testPid)
+    SetTimer(WaitTest, 300)
+}
+
+; The window comes back when the macro has finished, well or with an error.
+WaitTest() {
+    if ProcessExist(testPid)
+        return
+    SetTimer(WaitTest, 0)
+    if !recording
+        macroWindow.Show("Restore")
+}
+
+SaveMacro(*) {
+    StopRecording()
+    if (macroEdit.Text = "")
+        return
+    filePath := FileSelect("S16", "macro.ark", "Save the macro", "ARK script (*.ark)")
+    if (filePath = "")
+        return
+    if !RegExMatch(filePath, "i)\.ark$")
+        filePath .= ".ark"
+    WriteFile(filePath, macroEdit.Text)
+    ; If ark.exe does not bring the library, it is left next to the macro so it finds it.
+    lib := RegExReplace(filePath, "\\[^\\]*$") . "\Lib"
+    if (!FileExist(ArkFolder() . "\Lib\macros.ark") and !FileExist(lib . "\macros.ark")) {
+        DirCreate(lib)
+        FileCopy(LibraryPath(), lib . "\macros.ark")
+    }
+    macroNotice.Text := "Saved to " . filePath
+}
+
+WriteFile(filePath, text) {
+    if FileExist(filePath)
+        FileDelete(filePath)
+    FileAppend(text, filePath, "UTF-8")
+}
+
+; While recording: what control is under the mouse and in what field text is written. It is
+; prepared before the click because the click can close the menu or the dialog.
+WatchInput() {
+    global inList
+    static busy := false, looked := 0, focused := 0
+    if (busy or !recording)
+        return
+    busy := true
+    try {
+        MouseGetPos(&x, &y, &win)
+        if ((win and IsSlowApp(win)) or IsSlowApp(WinExist("A"))) {
+            busy := false
+            return
+        }
+        ; With an open list the program does not answer until it closes.
+        if WinExist("ahk_class ComboLBox") {
+            inList := WinGetClass("ahk_id " . win) = "ComboLBox"
+            busy := false
+            return
+        }
+        inList := false
+        ; First, what is being written: it is fast and nothing is lost. After
+        ; a click no, because the program may have cleared it.
+        if (!ButtonDown() and IsObject(field))
+            try ReadField(field)
+        ; With the mouse still it is enough to look every second: in some programs each time costs.
+        quiet := IsObject(under) and under.HasProp("mx") and IsObject(under.sel) and under.window = win and under.mx = x and under.my = y and A_TickCount - looked < 1000
+        if (win and !quiet and !IsOwn(win) and IsResponding(win)) {
+            looked := A_TickCount
+            InspectControl(x, y, win)
+            if !GetKeyState("LButton", "P") and !GetKeyState("RButton", "P")
+                under.mx := x, under.my := y
+        }
+    }
+    ; With a menu open nothing is written in a field, and asking for the focus takes time.
+    if (!WinExist("ahk_class #32768") and (!IsObject(field) or A_TickCount - focused > 1000)) {
+        try TrackField()
+        focused := A_TickCount
+    }
+    busy := false
+}
+
+IsOwn(win) => WinGetPID("ahk_id " . win) = OWN_PID
+
+; If a mouse button is held or was pressed since the last check.
+ButtonDown() => (DllCall("user32\GetAsyncKeyState", "Int", 1) | DllCall("user32\GetAsyncKeyState", "Int", 2)) & 0x8001
+
+IsControl(type) => InStr(" Button CheckBox RadioButton MenuItem TabItem ListItem TreeItem Hyperlink SplitButton HeaderItem DataItem Image ", " " . type . " ")
+
+IsField(type) => type = "Edit" or type = "ComboBox"
+
+; Follows the field that has the focus. When it is left with another value, it is a step.
+TrackField() {
+    global field
+    e := UIA.GetFocusedElement()
+    win := e.WinId
+    if (!win or IsOwn(win))
+        return
+    type := e.TypeName
+    ; With the list open, the focus is on it.
+    if (IsObject(field) and field.type = "ComboBox" and (type = "ListItem" or type = "List"))
+        return
+    if (type = "Edit" and e.Parent.TypeName = "ComboBox")
+        e := e.Parent, type := "ComboBox"
+    r := e.Location
+    if (IsObject(field) and field.window = win and field.type = type and field.x = r.x and field.y = r.y and field.w = r.w)
+        return
+    FinishField()
+    if IsField(type)
+        OpenField(e, win, WindowName(win), JoinSelector(Selector(e, win)), e.Value)
+}
+
+OpenField(e, win, where, sel, value) {
+    global field
+    if (IsObject(field) and field.window = win and field.sel = sel) {
+        if (value !== field.value)                 ; they had already written when it was opened
+            field.touched := true
+        return
+    }
+    FinishField()
+    r := e.Location
+    field := {window: win, x: r.x, y: r.y, w: r.w, type: e.TypeName, e: e, touched: false, value: value, where: where, sel: sel}
+}
+
+ReadField(c) {
+    v := c.e.Value
+    if (v !== c.value)
+        c.value := v, c.touched := true
+}
+
+; After a click the program may have cleared it: the last thing seen is valid.
+; `read`: nothing has happened yet (the key is held) and it can be read again.
+FinishField(read := false) {
+    global field
+    if !IsObject(field)
+        return
+    c := field, field := 0
+    if read
+        try ReadField(c)
+    if c.touched
+        AddStep(c.window, "EnterText(" . Quoted(c.where) . ", " . c.sel . ", " . Quoted(c.value) . ")")
+}
+
+RecordedClick(key) {
+    MouseGetPos(&x, &y, &win)
+    right := InStr(key, "RButton")
+    if (win and IsSlowApp(win)) {
+        try SlowAppClick(x, y, right)
+        return
+    }
+    ; If the button was already released, the notice came late and the mouse may be somewhere else:
+    ; the last thing pointed at before pressing is valid.
+    released := !GetKeyState(right ? "RButton" : "LButton", "P")
+    if (released and IsObject(under) and under.HasProp("mx"))
+        x := under.mx, y := under.my, win := under.window
+    if (!win or IsOwn(win) or WinGetClass("ahk_id " . win) = "Shell_TrayWnd" or !IsResponding(win))
+        return
+    if inList {
+        if IsObject(field)
+            field.touched := true                   ; even if it picks what was already there
+        return
+    }
+    try {
+        b := under
+        if !(IsObject(b) and b.window = win and x >= b.x and x < b.x + b.w and y >= b.y and y < b.y + b.h) {
+            InspectControl(x, y, win, true)
+            b := under
+        }
+        where := b.where, type := b.type, name := b.name
+        ; Where it is released is looked at before what takes time.
+        x2 := x, y2 := y
+        if (!IsField(type) and GetKeyState(right ? "RButton" : "LButton", "P")) {
+            while GetKeyState(right ? "RButton" : "LButton", "P")
+                Sleep(10)
+            MouseGetPos(&x2, &y2)
+        }
+        ; A control is found and clicked; on a canvas the point matters. A button or a
+        ; menu is not dragged: it is the mouse that was already going to the next one.
+        control := IsControl(type)
+        drag := !control and (Abs(x2 - x) > 6 or Abs(y2 - y) > 6)
+        if (type = "TitleBar" and !drag) {
+            FinishField()
+            return
+        }
+        if !IsObject(b.sel)
+            b.sel := Selector(b.e, b.window)
+        sel := JoinSelector(b.sel)
+        ; The open list of some programs is a separate window, without a title.
+        if (IsObject(field) and field.type = "ComboBox" and b.window != field.window and InStr(where, "ahk_class ") = 1) {
+            field.touched := true
+            return
+        }
+        ; What is chosen or written in a field is recorded when leaving it, with its value.
+        if (IsField(type) and !right) {
+            OpenField(b.e, b.window, where, sel, b.value)
+            if (b.option or type = "ComboBox")     ; even if it leaves what was already there
+                field.touched := true
+            return
+        }
+        if (IsObject(field) and b.parent = "Spinner")
+            return
+        FinishField()
+        if drag
+            step := "DragControl(" . Quoted(where) . ", " . sel . ", " . (x - b.x) . ", " . (y - b.y) . ", " . (x2 - b.x) . ", " . (y2 - b.y) . (right ? ', "Right"' : "") . ")"
+        else if control
+            step := "ClickControl(" . Quoted(where) . ", " . sel . (right ? ', "Right"' : "") . ")"
+        else
+            step := "ClickControlAt(" . Quoted(where) . ", " . sel . ", " . (x - b.x) . ", " . (y - b.y) . (right ? ', "Right"' : "") . ")"
+        if !drag
+            step := DetectDouble(step, right)
+        note := name != "" ? name : HelpText(win)
+        if (control and note != "" and !InStr(sel, Quoted(note)))
+            step .= "   `; " . OneLine(note, 60)
+        AddStep(b.window, step)
+    } catch Error as e {
+        steps.Push("; Could not read a click: " . OneLine(e.Message, 80))
+        ShowSteps()
+    }
+}
+
+; Two clicks in a row at the same place are a double click.
+DetectDouble(step, right, place := "") {
+    global last
+    place := place = "" ? step : place
+    if (IsObject(last) and last.place = place and A_TickCount - last.time < DllCall("user32\GetDoubleClickTime") + 100) {
+        steps.Pop()
+        step := SubStr(step, 1, -1) . (right ? "" : ', "Left"') . ", 2)"
+        place := ""
+    }
+    last := {place: place, time: A_TickCount}
+    return step
+}
+
+SlowAppClick(x, y, right) {
+    v := WindowAt(x, y)
+    WinGetPos(&vx, &vy, , , "ahk_id " . v.id)
+    FinishField()
+    while GetKeyState(right ? "RButton" : "LButton", "P")
+        Sleep(10)
+    MouseGetPos(&x2, &y2)
+    step := "ClickPoint(" . Quoted(v.name) . ", " . (x - vx) . ", " . (y - vy) . (right ? ', "Right"' : "") . ")"
+    ; Between the two clicks the mouse may move a little.
+    step := DetectDouble(step, right, v.id . "|" . right . "|" . (x // 8) . "|" . (y // 8))
+    AddStep(v.main, step)
+    points.Push({i: steps.Length, id: v.id, x: x - vx, y: y - vy})
+    if (Abs(x2 - x) > 30 or Abs(y2 - y) > 30)
+        steps.Push("; The drag that started at that point was not recorded.")
+}
+
+; Next to each point, what control it is. It is asked at the end, when nothing is lost
+; anymore; from windows that closed it cannot be known.
+NamePoints() {
+    loaded := Map()
+    for p in points {
+        if !DllCall("user32\IsWindowVisible", "Ptr", p.id)
+            continue
+        try {
+            if !loaded.Has(p.id)
+                loaded[p.id] := ControlsOf(p.id)
+            WinGetPos(&vx, &vy, , , "ahk_id " . p.id)
+            for c in loaded[p.id]
+                if (vx + p.x >= c.x and vx + p.x < c.x + c.w and vy + p.y >= c.y and vy + p.y < c.y + c.h and !InStr(steps[p.i], "   `; "))
+                    steps[p.i] .= "   `; " . OneLine(c.name, 60)
+        }
+    }
+}
+
+ControlsOf(id) {
+    list := []
+    for e in UIA.ElementFromHandle("ahk_id " . id).FindElements({})
+        try {
+            type := e.TypeName, name := e.Name
+            if (name != "" and (IsControl(type) or IsField(type) or type = "Spinner")) {
+                r := e.Location
+                list.Push({name: name, x: r.x, y: r.y, w: r.w, h: r.h})
+            }
+        }
+    return list
+}
+
+SlowAppKey(key) {
+    win := WinExist("A")
+    if (!win or !IsSlowApp(win))
+        return
+    t := SubStr(key, 2), mod := ""
+    if (StrLen(t) > 1 and InStr("+!", SubStr(t, 1, 1)))
+        mod := SubStr(t, 1, 1), t := SubStr(t, 2)
+    if RegExMatch(t, "^Numpad\d$")
+        t := SubStr(t, 7)
+    else if (t = "Space" and mod = "")
+        t := " "
+    else if (StrLen(t) > 1 or InStr("^!+#{}", t))
+        t := "{" . t . "}"
+    else if (mod != "!" and RegExMatch(t, "^[a-zñ]$")) {
+        if ((mod = "+") != !!GetKeyState("CapsLock", "T"))
+            t := StrUpper(t)
+        mod := ""
+    }
+    AddKeys(win, mod . t)
+}
+
+; What is written in a row goes on a single line, until Enter or Tab.
+AddKeys(win, keys) {
+    global typed
+    where := WindowName(win)
+    if (IsObject(typed) and steps.Length and steps[steps.Length] == typed.step and typed.where = where and !RegExMatch(typed.keys, "\{(Enter|Tab)\}$")) {
+        steps.Pop()
+        keys := typed.keys . keys
+    }
+    ; The accent is a separate key, which joins with the vowel.
+    for i, vowel in ["a", "e", "i", "o", "u", "A", "E", "I", "O", "U"]
+        keys := StrReplace(keys, "´" . vowel, SubStr("áéíóúÁÉÍÓÚ", i, 1), true)
+    keys := StrReplace(StrReplace(keys, "+´u", "ü", true), "+´U", "Ü", true)
+    step := "PressKeys(" . Quoted(where) . ", " . Quoted(keys) . ")"
+    AddStep(win, step)
+    typed := {step: step, where: where, keys: keys}
+}
+
+; The key is held, the field being filled is recorded and then it is sent:
+; Enter can close the dialog.
+RecordedKey(key) {
+    try {
+        win := WinExist("A")
+        if (win and IsSlowApp(win)) {
+            FinishField()
+            AddKeys(win, KeyForSend(key))
+        } else if (win and !IsOwn(win)) {
+            inField := IsObject(field)
+            if (inField and (key = "Delete" or (SubStr(key, 1, 1) = "^" and InStr("cvxazy", SubStr(key, 2)))))
+                inField := "edit"                ; edits the field: its value is already read
+            else
+                FinishField(true)
+            ; Tab only changes the field, and each step already looks for its own.
+            if (inField != "edit" and key != "Tab")
+                AddStep(win, "PressKeys(" . Quoted(WindowName(win)) . ", " . Quoted(KeyForSend(key)) . ")")
+        }
+    }
+    Send(KeyForSend(key))
+}
+
+KeyForSend(key) => SubStr(key, 1, 1) = "^" ? key : "{" . key . "}"
+
+JoinSelector(sel) {
+    text := ""
+    for c in sel
+        text .= (text = "" ? "" : ", ") . c
+    return "[" . text . "]"
+}
+
+AddStep(win, step) {
+    global recordedExe
+    exe := ExeName(win)
+    if (exe != "" and exe != recordedExe) {
+        recordedExe := exe
+        steps.Push("UseProgram(" . Quoted(exe) . ", " . Quoted(ExePath(win)) . ")")
+        if IsSlowApp(win)
+            steps.Push("; These are points and keys. Before starting, leave the same open as when recording.")
+    }
+    steps.Push(step)
+    ShowSteps()
+}
+
+ShowSteps() {
+    text := ""
+    for p in steps
+        text := p . "`n" . text                  ; the last one, at the top: it is seen without scrolling
+    macroEdit.Text := text
+}

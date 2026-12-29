@@ -1,0 +1,9 @@
+[package]
+name = "ark-db"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Internal SQLite3 FFI wrapper for AutoRustKey: loads sqlite3.dll at runtime, no external Rust crates."
+
+[dependencies]
+ark-win = { path = "../ark-win" }

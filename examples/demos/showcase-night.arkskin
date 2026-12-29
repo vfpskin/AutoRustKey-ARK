@@ -1,0 +1,167 @@
+/* Showcase (demo 1), Night theme. The three themes share the same rules; only
+   the colors change. */
+
+window { background: #12151D;  color: #EEF1F7;  accent-color: #4F8DFF;  border-color: #2C3444;  title-background: #171B25;  title-color: #EEF1F7;  font-family: Plus Jakarta Sans; }
+.page { background: #12151D;  border-width: 0;  shadow: none;  radius: 0; }
+.clear { background: #00000000;  border-width: 0;  shadow: none; }
+.modal { background: #1B202B;  border-color: #2C3444;  border-width: 1;  shadow: 24;  shadow-color: #55000000;  shadow-offset: 8;  backdrop: #8C0B1020; }
+
+/* === Text ================================================================ */
+text { color: #EEF1F7;  font-family: Plus Jakarta Sans;  font-size: 14; }
+.heading { font-family: Plus Jakarta Sans ExtraBold;  font-size: 24; }
+.section { font-family: Plus Jakarta Sans Bold;  font-size: 15; }
+.dim { color: #98A2B8;  font-size: 13; }
+.number { font-family: Plus Jakarta Sans ExtraBold;  font-size: 32;  color: #4F8DFF; }
+
+/* === Sidebar ============================================================= */
+sidebar { background: #171B25;  color: #B4BDCF;  border-color: #2C3444;  border-width: 1;  radius: 0;  font-family: Plus Jakarta Sans SemiBold;  font-size: 14;  padding: 10;  icon-tint: true;  selection-background: #22314F;  selection-color: #A9C7FF;  selection-bar: #4F8DFF;  shadow: none;  badge-background: #4F8DFF;  badge-color: #0B1220; }
+.brand { color: #A9C7FF;  font-family: Plus Jakarta Sans ExtraBold;  font-size: 16; }
+.brand-sub { color: #B4BDCF;  font-size: 12; }
+picture { background: transparent;  border-width: 0;  shadow: none;  padding: 0; }
+.theme { border-width: 2;  border-color: #B4BDCF;  radius: 14;  shadow: none;  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.theme:hover { transform: scale(1.18); }
+.theme.sw-light { background: linear-gradient(#5B93FF, #2F6FED); }
+.theme.sw-night { background: linear-gradient(#2C3444, #12151D); }
+.theme.sw-aurora { background: linear-gradient(#D6336C, #6C3BD1); }
+
+/* === Cards =============================================================== */
+.card { background: #1B202B;  border-color: #2C3444;  border-width: 1;  radius: 14;  shadow: none; }
+.kpi, .lift { transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
+.kpi:hover, .lift:hover { transform: translateY(-5px);  shadow: 16;  shadow-color: #66000000;  shadow-offset: 8; }
+.stripe::before { content: "";  bottom: 0;  left: 50%;  width: 0%;  height: 5px;  background: #4F8DFF;  transition: left 260ms ease-out, width 260ms ease-out; }
+.stripe { overflow: hidden; }
+.stripe:hover::before { left: 5%;  width: 90%; }
+.tilt { transition: transform 380ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+.tilt:hover { transform: rotate(-2deg) scale(1.02); }
+
+/* Entrance: every page replays it on its own when it shows. */
+@keyframes rise { from { transform: translateY(26px);  opacity: 0; } to { transform: translateY(0px);  opacity: 1; } }
+.enter1 { animation: rise 420ms ease-out backwards; }
+.enter2 { animation: rise 420ms ease-out 90ms backwards; }
+.enter3 { animation: rise 420ms ease-out 180ms backwards; }
+.enter4 { animation: rise 420ms ease-out 270ms backwards; }
+
+/* === Hero ================================================================ */
+@keyframes hover-up { from { transform: translateY(-8px); } to { transform: translateY(12px); } }
+.hero { background: linear-gradient(#1D3B7A, #46308F);  border-width: 0;  radius: 18;  shadow: none;  overflow: hidden; }
+.hero::before { content: "";  right: 90px;  top: -50px;  width: 140px;  height: 140px;  background: #1FFFFFFF;  border-radius: 70;  animation: hover-up 4s ease-in-out infinite alternate; }
+.hero::after { content: "";  right: -40px;  bottom: -60px;  width: 148px;  height: 148px;  background: #1AFFFFFF;  border-radius: 74;  animation: hover-up 5s ease-in-out infinite alternate-reverse; }
+.hero-title { color: #FFFFFF;  font-family: Plus Jakarta Sans ExtraBold;  font-size: 26; }
+.hero-sub { color: #E6FFFFFF;  font-size: 14; }
+.cta { background: #FFFFFF;  color: #2A2F6B;  border-width: 0;  radius: 22;  font-family: Plus Jakarta Sans Bold;  font-size: 14;  shadow: none;  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.cta:hover { background: #FFFFFF;  transform: scale(1.08); }
+
+/* === Buttons ============================================================= */
+button { background: #1B202B;  color: #EEF1F7;  border-color: #2C3444;  border-width: 1;  radius: 10;  font-family: Plus Jakarta Sans SemiBold;  font-size: 14;  shadow: none; }
+.main-btn { background: #4F8DFF;  color: #0B1220;  border-width: 0;  hint-color: #0B1220;  hint-background: #26000000;  focus-ring: #2C3444;  transition: background-color 180ms, transform 180ms ease-out; }
+.main-btn:hover { background: #72A5FF;  transform: translateY(-2px); }
+.outline { transition: background-color 180ms, border-color 180ms, color 180ms; }
+.outline:hover { background: #22314F;  border-color: #4F8DFF;  color: #A9C7FF; }
+
+/* === Fields ============================================================== */
+edit { background: #232A38;  color: #EEF1F7;  border-color: #2C3444;  border-width: 1;  radius: 10;  shadow: none;  font-family: Plus Jakarta Sans;  font-size: 14;  placeholder-color: #98A2B8;  muted-color: #98A2B8; }
+.loose { transition: border-color 200ms; }
+.loose:focus { border-color: #4F8DFF;  focus-ring: #22314F; }
+.field { background: #232A38;  border-width: 0;  radius: 0;  focus-ring: #00000000; }
+.label, .label-focus { font-family: Plus Jakarta Sans SemiBold;  font-size: 12;  transition: color 220ms; }
+.label { color: #98A2B8; }
+.label-focus { color: #4F8DFF; }
+.box, .box-focus, .box-error { background: #2C3444;  border-width: 0;  radius: 0;  shadow: none; }
+.box::before, .box-focus::before { content: "";  bottom: 0;  height: 2px;  background: #4F8DFF;  transition: left 240ms ease-out, width 240ms ease-out; }
+.box::before { left: 50%;  width: 0%; }
+.box-focus::before { left: 0%;  width: 100%; }
+@keyframes shake { 0%, 100% { transform: translateX(0px); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.box-error { background: #E5484D;  animation: shake 420ms ease-in-out; }
+dropdownlist, combobox, datetime { background: #232A38;  color: #EEF1F7;  border-color: #2C3444;  border-width: 1;  radius: 10;  shadow: none;  font-family: Plus Jakarta Sans;  font-size: 14;  arrow-color: #98A2B8;  selection-background: #22314F;  selection-color: #A9C7FF; }
+checkbox, radio { background: #232A38;  color: #EEF1F7;  border-color: #98A2B8;  accent-color: #4F8DFF;  font-family: Plus Jakarta Sans;  font-size: 14; }
+toggle { background: #2C3444;  color: #EEF1F7;  accent-color: #4F8DFF;  border-width: 0;  radius: 999;  font-family: Plus Jakarta Sans;  font-size: 14; }
+
+/* === Lists and data ====================================================== */
+listview { background: #1B202B;  color: #EEF1F7;  border-color: #2C3444;  border-width: 1;  radius: 12;  shadow: none;  font-family: Plus Jakarta Sans;  font-size: 13;  row-height: 42;  header-height: 38;  header-background: #232A38;  header-color: #98A2B8;  header-font-family: Plus Jakarta Sans Bold;  header-font-size: 12;  stripe: false;  row-line-color: #2C3444;  cell-padding: 10;  selection-background: #22314F;  selection-color: #EEF1F7;  selection-bar: #4F8DFF;  scrollbar-track: #232A38;  scrollbar-thumb: #B4BDCF;  hover-background: #232A38;  strong-font-family: Plus Jakarta Sans Bold;  muted-color: #98A2B8;  chip-height: 24;  chip-radius: 8;  chip-map: Pagada #17392F #3CC99A, Pendiente #402C18 #F2A154;  chip-palette: #5B5BD6 #FFFFFF, #12805C #FFFFFF, #B4308F #FFFFFF, #C2560C #FFFFFF, #1F6FD1 #FFFFFF; }
+listbox, treeview, monthcal { background: #232A38;  color: #EEF1F7;  border-color: #2C3444;  border-width: 1;  radius: 12;  shadow: none;  font-family: Plus Jakarta Sans;  font-size: 14;  accent-color: #4F8DFF;  selection-background: #22314F;  selection-color: #A9C7FF; }
+treeview { background: #1B202B; }
+tab { background: #1B202B;  color: #98A2B8;  border-color: #2C3444;  border-width: 1;  radius: 10;  shadow: none;  accent-color: #4F8DFF;  font-family: Plus Jakarta Sans SemiBold;  font-size: 13; }
+updown { background: #1B202B;  color: #98A2B8;  border-color: #2C3444; }
+splitter { border-color: #2C3444;  accent-color: #4F8DFF; }
+groupbox { background: transparent;  color: #98A2B8;  border-color: #2C3444;  border-width: 1;  radius: 12;  font-family: Plus Jakarta Sans SemiBold;  font-size: 13; }
+statusbar { background: #171B25;  color: #98A2B8;  border-color: #2C3444;  font-family: Plus Jakarta Sans;  font-size: 12; }
+htmlview { background: #FFFFFF;  color: #1B2233;  border-width: 0;  radius: 8;  shadow: none; }
+
+/* === Meters ============================================================== */
+progress { background: #2C3444;  accent-color: #4F8DFF;  border-width: 0;  radius: 999; }
+progress.green { accent-color: #3CC99A; }
+progress.orange { accent-color: #F2A154; }
+slider { track-color: #2C3444;  accent-color: #4F8DFF;  border-color: #2C3444; }
+progressring { accent-color: #4F8DFF;  track-color: #2C3444;  color: #EEF1F7;  muted-color: #98A2B8;  font-family: Plus Jakarta Sans ExtraBold;  font-size: 38;  subtitle-size: 13; }
+
+/* === Effects page ======================================================== */
+.fx { background: #22314F;  color: #A9C7FF;  border-width: 0;  radius: 10;  overflow: hidden; }
+.fx:hover { background: #22314F; }
+.grow, .rotate, .float, .skew { transition: transform 260ms ease-out; }
+.grow:hover { transform: scale(1.08); }
+.rotate:hover { transform: rotate(4deg); }
+.float:hover { transform: translateY(-7px); }
+.skew:hover { transform: skew(-10deg); }
+@keyframes beat { to { transform: scale(1.07); } }
+.pulse:hover { animation: beat 420ms ease-in-out infinite alternate; }
+.sweep, .shutter { transition: color 280ms; }
+.sweep:hover, .shutter:hover { color: #0B1220; }
+.sweep::before { content: "";  left: 0;  top: 0;  bottom: 0;  width: 0%;  background: #4F8DFF;  border-radius: 10;  transition: width 280ms ease-out; }
+.sweep:hover::before { width: 100%; }
+.shutter::before { content: "";  left: 0;  right: 0;  bottom: 0;  height: 0%;  background: #4F8DFF;  border-radius: 10;  transition: height 280ms ease-out; }
+.shutter:hover::before { height: 100%; }
+.underline::before { content: "";  left: 50%;  width: 0%;  bottom: 0;  height: 4px;  background: #4F8DFF;  transition: left 260ms ease-out, width 260ms ease-out; }
+.underline:hover::before { left: 7%;  width: 86%; }
+.shine { background: #4F8DFF;  color: #0B1220; }
+.shine:hover { background: #4F8DFF; }
+.shine::before { content: "";  left: -40%;  top: -20px;  width: 26px;  height: 90px;  background: #59FFFFFF;  transform: rotate(20deg); }
+.shine:hover::before { left: 120%;  transition: left 600ms ease-out; }
+.round { transition: radius 260ms, background-color 260ms, color 260ms; }
+.round:hover { radius: 22;  background: #4F8DFF;  color: #0B1220; }
+
+@keyframes dots { 0%, 100% { transform: scale(0.6);  opacity: 0.35; } 40% { transform: scale(1);  opacity: 1; } }
+.dot1, .dot2, .dot3 { background: #4F8DFF;  border-width: 0;  shadow: none;  radius: 8; }
+.dot1 { animation: dots 1100ms ease-in-out infinite both; }
+.dot2 { animation: dots 1100ms ease-in-out 160ms infinite both; }
+.dot3 { animation: dots 1100ms ease-in-out 320ms infinite both; }
+@keyframes swing { from { left: 0%; } to { left: 65%; } }
+.swing { background: #2C3444;  border-width: 0;  shadow: none;  radius: 4;  overflow: hidden; }
+.swing::before { content: "";  top: 0;  bottom: 0;  left: 0;  width: 35%;  background: #4F8DFF;  border-radius: 4;  animation: swing 900ms ease-in-out infinite alternate; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.spin { background: transparent;  border: 3px solid #2C3444;  border-radius: 18;  shadow: none;  animation: turn 1s linear infinite; }
+.spin::before { content: "";  top: -2px;  left: 13px;  width: 10px;  height: 10px;  background: #4F8DFF;  border-radius: 5; }
+
+/* === Toast =============================================================== */
+@keyframes arrive { from { transform: translateX(60px);  opacity: 0; } to { transform: translateX(0px);  opacity: 1; } }
+.toast { background: #3CC99A;  border-width: 0;  radius: 12;  shadow: none;  animation: arrive 320ms ease-out backwards; }
+.toast-title { color: #FFFFFF;  font-family: Plus Jakarta Sans Bold; }
+.toast-text { color: #FFFFFF;  font-size: 13; }
+
+/* --- own semantic palette (S81-04), made by tools/generar_paleta_skins.ps1 --- */
+/* accent #4F8DFF, background #12151D. Editing a class changes only that class in this skin. */
+.primary { background: #4F8DFF; color: #212529; border-color: #4378D9; accent-color: #4F8DFF; }
+.primary:hover { background: #3079FF; }
+.primary:pressed { background: #2673FF; }
+.secondary { background: #7F90AD; color: #212529; border-color: #6C7A93; accent-color: #7F90AD; }
+.secondary:hover { background: #95A3BB; }
+.secondary:pressed { background: #667A9D; }
+.success { background: #10C66E; color: #212529; border-color: #0EA85E; accent-color: #10C66E; }
+.success:hover { background: #13E780; }
+.success:pressed { background: #0DA059; }
+.danger { background: #F15577; color: #212529; border-color: #CD4865; accent-color: #F15577; }
+.danger:hover { background: #EF3960; }
+.danger:pressed { background: #EE2F59; }
+.warning { background: #F9CA10; color: #212529; border-color: #D4AC0E; accent-color: #F9CA10; }
+.warning:hover { background: #FAD233; }
+.warning:pressed { background: #DBB005; }
+.info { background: #18C1EC; color: #212529; border-color: #14A4C9; accent-color: #18C1EC; }
+.info:hover { background: #39CAEF; }
+.info:pressed { background: #11A5CB; }
+.light { background: #EEF1F6; color: #212529; border-color: #CACDD1; accent-color: #EEF1F6; }
+.light:hover { background: #DAE1EB; }
+.light:pressed { background: #D3DBE8; }
+.dark { background: #1B212D; color: #FFFFFF; border-color: #171C26; accent-color: #1B212D; }
+.dark:hover { background: #283143; }
+.dark:pressed { background: #0C0E14; }
+.link { background: #12151D; color: #4F8DFF; border-width: 0; shadow: 0; }
+/* --- end semantic palette --- */

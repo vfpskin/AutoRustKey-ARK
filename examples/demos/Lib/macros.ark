@@ -1,0 +1,270 @@
+; Macro library for the Window Inspector (tools/inspector/inspector.ark).
+;
+; A macro is just this:
+;
+;   #Include <macros>
+;   UseProgram("psp.exe")
+;   ClickControl("", [{Type:"MenuItem", Name:"File"}])
+;   ExitApp
+;
+; `<macros>` is looked for in the Lib folder next to the script and in the one
+; next to ark.exe. Ctrl+F8 stops the macro.
+;
+; Each step looks for its control at that moment and waits for it up to 10 seconds. Window
+; name: "" is the main window, a dialog goes by its title, an open menu is
+; "ahk_class #32768".
+;
+;   UseProgram(exe, path)                       which program; with path, it opens it
+;   ClickControl(window, control, button, times) "Left" or "Right"; 2 is double click
+;   ClickControlAt(window, control, x, y, ...)  at a point in the control
+;   DragControl(window, control, x1, y1, x2, y2, button)
+;   EnterText(window, control, text)            in a field, or picks from a list
+;   PressKeys(window, keys)                     like Send: "^n", "{Enter}"
+;   ClickPoint(window, x, y, button, times)     by position: a point in a form
+;                                               or in a bar, by its title
+
+#SingleInstance Force
+CoordMode("Mouse", "Screen")
+currentProgram := ""
+
+; The steps that follow are for this program.
+UseProgram(exe, path := "") {
+    global currentProgram := exe
+    Hotkey("^F8", (*) => ExitApp())
+    if (WindowsNamed("").Length = 0) {
+        if (path = "")
+            throw Error("The program must be open first: " . exe . ".")
+        Run('"' . path . '"')
+    }
+    deadline := A_TickCount + 30000
+    while (WindowsNamed("").Length = 0) {
+        if (A_TickCount > deadline)
+            throw Error(exe . " did not open.")
+        Sleep(200)
+    }
+    w := WindowsNamed("")[1]
+    if DllCall("user32\IsIconic", "Ptr", w) {
+        WinRestore("ahk_id " . w)
+        Sleep(300)
+    }
+}
+
+; ARK 0.2.23 cannot read the program of a window on Windows 7.
+ExePath(win) {
+    path := WinGetProcessPath("ahk_id " . win)
+    if (path != "")
+        return path
+    proc := DllCall("kernel32\OpenProcess", "UInt", 0x1000, "Int", 0, "UInt", WinGetPID("ahk_id " . win), "Ptr")
+    if !proc
+        return ""
+    text := Buffer(1040, 0), size := Buffer(4, 0)
+    NumPut("UInt", 520, size)
+    DllCall("kernel32\QueryFullProcessImageNameW", "Ptr", proc, "UInt", 0, "Ptr", text, "Ptr", size, "Int")
+    DllCall("kernel32\CloseHandle", "Ptr", proc)
+    return StrGet(text)
+}
+
+ExeName(win) => RegExReplace(ExePath(win), ".*\\")
+
+; How a window is named: "" is the main one, a dialog goes by its title and what
+; has no title (open menus), by its class.
+WindowName(win) {
+    t := "ahk_id " . win, title := WinGetTitle(t)
+    if (title = "")
+        return "ahk_class " . WinGetClass(t)
+    return DllCall("user32\GetWindow", "Ptr", win, "UInt", 4, "Ptr") ? title : ""
+}
+
+WindowsNamed(name) {
+    list := []
+    for w in WinGetList() {
+        try {
+            WinGetPos(&x, &y, &width, &height, "ahk_id " . w)
+            if (width > 0 and height > 0 and ExeName(w) = currentProgram and WindowName(w) = name)
+                list.Push(w)
+        }
+    }
+    return list
+}
+
+; Waits for the control, or the window if `sel` is empty. An open dialog disables
+; the window behind it.
+WaitControl(name, sel) {
+    if (currentProgram = "")
+        throw Error('The macro must say which program it works on. Before the first step, for example: UseProgram("psp.exe")')
+    deadline := A_TickCount + 10000
+    Loop {
+        for w in WindowsNamed(name) {
+            if !DllCall("user32\IsWindowEnabled", "Ptr", w)
+                continue
+            if (sel.Length = 0)
+                return w
+            try {
+                e := UIA.ElementFromHandle("ahk_id " . w)
+                for c in sel
+                    if IsObject(e)
+                        e := e.ElementExist(c)
+                if (IsObject(e) and e.IsEnabled)
+                    return e
+            }
+        }
+        if (A_TickCount > deadline and (dialog := OpenDialogTitle(name)))
+            throw Error('Close "' . dialog . '": while it is open, the program does not let you use ' . (name = "" ? "the main window." : '"' . name . '".'))
+        if (A_TickCount > deadline)
+            throw Error("It did not appear, or it is disabled: " . (sel.Length ? sel[sel.Length].Type . " " . (sel[sel.Length].HasProp("Name") ? sel[sel.Length].Name : "") : "the window") . "`nWindow: " . (name = "" ? currentProgram : name))
+        Sleep(100)
+    }
+}
+
+; The title of the dialog that is blocking that window, or "".
+OpenDialogTitle(name) {
+    for w in WindowsNamed(name)
+        if !DllCall("user32\IsWindowEnabled", "Ptr", w)
+            try return WinGetTitle("ahk_id " . DllCall("user32\GetWindow", "Ptr", w, "UInt", 6, "Ptr"))
+    return ""
+}
+
+ClickControl(name, sel, button := "Left", times := 1) {
+    r := BringToFront(name, sel)
+    Click((r.x + r.w // 2) . " " . (r.y + r.h // 2) . " " . button . " " . times)
+    Sleep(150)
+}
+
+; The point is counted from the corner of the control, not the screen.
+ClickControlAt(name, sel, x, y, button := "Left", times := 1) {
+    r := BringToFront(name, sel)
+    Click((r.x + x) . " " . (r.y + y) . " " . button . " " . times)
+    Sleep(150)
+}
+
+DragControl(name, sel, x1, y1, x2, y2, button := "Left") {
+    r := BringToFront(name, sel)
+    Click((r.x + x1) . " " . (r.y + y1) . " " . button . " Down")
+    Loop 10 {
+        Sleep(20)
+        MouseMove(r.x + x1 + (x2 - x1) * A_Index // 10, r.y + y1 + (y2 - y1) * A_Index // 10)
+    }
+    Sleep(50)
+    Click((r.x + x2) . " " . (r.y + y2) . " " . button . " Up")
+    Sleep(150)
+}
+
+; Finds the control, brings its window to the front and returns where it is. An
+; open menu is already in front, and activating it closes it.
+BringToFront(name, sel) {
+    e := WaitControl(name, sel)
+    ActivateWindow(name, e.WinId)
+    return e.Location
+}
+
+ActivateWindow(name, win) {
+    if (InStr(name, "ahk_class ") = 1 or WinActive("ahk_id " . win))
+        return
+    WinActivate("ahk_id " . win)
+    Sleep(100)
+}
+
+; Writes in a field or picks from a list.
+EnterText(name, sel, text) {
+    e := WaitControl(name, sel)
+    if e.IsPassword {                  ; Windows does not let a password be read: it cannot be compared
+        e.Value := text
+        Sleep(100)
+        return
+    }
+    if (e.Value == text)
+        return
+    try e.Value := text
+    Sleep(100)
+    if (e.TypeName = "ComboBox" and e.Value != text) {
+        e.Click()
+        Sleep(200)
+        e.FindElement({Type: "ListItem", Name: text}).Click()
+        Sleep(200)
+    }
+    if (Trim(e.Value) != Trim(text))
+        throw Error('The field ended up with "' . e.Value . '" instead of "' . text . '".')
+}
+
+PressKeys(name, keys) {
+    w := WaitControl(name, [])
+    WaitIdle(w)
+    ActivateWindow(name, w)
+    Send(keys)
+    Sleep(150)
+}
+
+; --- Points inside a form or a bar, without asking for controls.
+
+; The form, the bar or the window that is at a point on the screen.
+WindowAt(x, y) {
+    if (A_PtrSize = 8)
+        h := DllCall("user32\WindowFromPoint", "Int64", y * 4294967296 + (x & 0xFFFFFFFF), "Ptr")
+    else
+        h := DllCall("user32\WindowFromPoint", "Int", x, "Int", y, "Ptr")
+    main := DllCall("user32\GetAncestor", "Ptr", h, "UInt", 2, "Ptr")
+    title := WinGetTitle("ahk_id " . main)
+    while (h and h != main) {
+        t := WinGetTitle("ahk_id " . h)
+        if (t != "" and t != title)
+            return {id: h, main: main, name: t}
+        h := DllCall("user32\GetAncestor", "Ptr", h, "UInt", 1, "Ptr")
+    }
+    return {id: main, main: main, name: WindowName(main)}
+}
+
+; The program windows with that name, also those inside another one.
+WindowsWithTitle(name) {
+    list := WindowsNamed(name)
+    if (list.Length or name = "" or InStr(name, "ahk_class ") = 1)
+        return list
+    for w in WindowsNamed("")
+        for h in WinGetControlsHwnd("ahk_id " . w)
+            if (WinGetTitle("ahk_id " . h) = name and DllCall("user32\IsWindowVisible", "Ptr", h))
+                list.Push(h)
+    return list
+}
+
+; Waits for the program to finish what it is doing.
+WaitIdle(win) {
+    if !DllCall("user32\SendMessageTimeoutW", "Ptr", win, "UInt", 0, "Ptr", 0, "Ptr", 0, "UInt", 0, "UInt", 60000, "Ptr", Buffer(8, 0), "Ptr")
+        throw Error(currentProgram . " has not responded for a minute.")
+}
+
+; The point is counted from the corner of that window. It only clicks if it is the one
+; at that place, and not another one covering it.
+ClickPoint(name, x, y, button := "Left", times := 1) {
+    if (currentProgram = "")
+        throw Error("UseProgram(...) is missing before the first step.")
+    if (name = "ahk_class #32768")
+        Sleep(400)                                 ; a submenu takes a while to open over the other one
+    deadline := A_TickCount + 10000
+    Loop {
+        list := WindowsWithTitle(name)
+        for w in list {
+            main := DllCall("user32\GetAncestor", "Ptr", w, "UInt", 2, "Ptr")
+            before := A_TickCount
+            WaitIdle(main)
+            deadline += A_TickCount - before       ; what the program takes does not count
+            if !DllCall("user32\IsWindowEnabled", "Ptr", main)
+                continue
+            ActivateWindow(name, main)
+            WinGetPos(&vx, &vy, , , "ahk_id " . w)
+            MouseMove(vx + x, vy + y, 0)
+            Sleep(150)
+            if (WindowAt(vx + x, vy + y).id = w) {
+                Loop times {                       ; some programs do not see an instant click
+                    Click((vx + x) . " " . (vy + y) . " " . button . " Down")
+                    Sleep(100)
+                    Click((vx + x) . " " . (vy + y) . " " . button . " Up")
+                    Sleep(60)
+                }
+                Sleep(150)
+                return
+            }
+        }
+        if (A_TickCount > deadline)
+            throw Error((list.Length ? "The window is covered or disabled" : "The window did not appear") . ": " . (name = "" ? currentProgram : '"' . name . '"') . ".")
+        Sleep(100)
+    }
+}

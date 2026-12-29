@@ -1,0 +1,241 @@
+/* AutoRustKey demo skin — dark (Catppuccin Mocha inspired)
+   Selectors: type, #id, .class, :hover, :pressed, :checked, :focus
+   Colours: #RGB, #RRGGBB, #AARRGGBB, rgb(), rgba()
+*/
+
+window {
+    background: linear-gradient(#1e1e2e, #15151f);
+}
+
+text {
+    color: #cdd6f4;
+    font-family: Segoe UI;
+    font-size: 15;
+}
+
+text.title {
+    font-size: 30;
+    font-weight: bold;
+    color: #f5f5ff;
+}
+
+text.subtitle {
+    font-size: 14;
+    color: #a6adc8;
+}
+
+text.section {
+    font-size: 12;
+    font-weight: bold;
+    color: #89b4fa;
+    padding: 0;
+}
+
+text.muted { color: #a6adc8; }
+text.status { color: #a6e3a1; font-size: 14; }
+
+text.card {
+    background: linear-gradient(#24273a, #1e1e2e);
+    border-color: #313244;
+    border-width: 1;
+    radius: 18;
+    shadow: 24;
+    shadow-color: #78000000;
+    shadow-offset: 7;
+    padding: 0;
+}
+
+button {
+    background: linear-gradient(#313244, #292c3c);
+    color: #cdd6f4;
+    border-color: #45475a;
+    border-width: 1;
+    radius: 12;
+    padding: 12;
+    shadow: 10;
+    shadow-color: #55000000;
+    shadow-offset: 3;
+}
+
+button:hover {
+    background: linear-gradient(#45475a, #3b3e52);
+    border-color: #585b70;
+}
+
+button:focus {
+    border-color: #89b4fa;
+    border-width: 2;
+    shadow: 18;
+    shadow-color: #6689b4fa;
+}
+
+button:pressed {
+    background: linear-gradient(#292c3c, #313244);
+    shadow: 5;
+}
+
+button.primary {
+    background: linear-gradient(#89b4fa, #74c7ec);
+    color: #11111b;
+    border-color: #89b4fa;
+    font-weight: bold;
+    shadow: 20;
+    shadow-color: #6689b4fa;
+    shadow-offset: 6;
+}
+
+button.primary:hover {
+    background: linear-gradient(#a6d0ff, #89dceb);
+    border-color: #a6d0ff;
+}
+
+button.primary:focus {
+    border-color: #ffffff;
+    border-width: 2;
+    shadow: 26;
+    shadow-color: #9989b4fa;
+}
+
+button.primary:pressed {
+    background: linear-gradient(#74c7ec, #89b4fa);
+    shadow: 8;
+}
+
+button.danger {
+    background: linear-gradient(#f38ba8, #eba0ac);
+    color: #2a0b0d;
+    border-color: #f38ba8;
+    font-weight: bold;
+    shadow: 18;
+    shadow-color: #66f38ba8;
+    shadow-offset: 5;
+}
+
+button.danger:hover {
+    background: linear-gradient(#ff9fb8, #f5b8c4);
+    border-color: #ff9fb8;
+}
+
+button.danger:focus {
+    border-color: #ffffff;
+    border-width: 2;
+    shadow: 24;
+    shadow-color: #99f38ba8;
+}
+
+button.ghost {
+    background: transparent;
+    border-color: #45475a;
+    shadow: none;
+}
+
+button.ghost:hover {
+    background: #313244;
+    border-color: #585b70;
+}
+
+edit {
+    background: #181825;
+    color: #cdd6f4;
+    border-color: #313244;
+    border-width: 1;
+    radius: 10;
+    padding: 14;
+    shadow: 8;
+    shadow-color: #44000000;
+    shadow-offset: 3;
+    font-size: 15;
+}
+
+edit:focus {
+    border-color: #89b4fa;
+    border-width: 2;
+    shadow: 16;
+    shadow-color: #5589b4fa;
+}
+
+checkbox {
+    font-size: 14;
+    padding: 6;
+}
+
+radio {
+    font-size: 14;
+    padding: 6;
+}
+
+progress {
+    background: #313244;
+    accent-color: #a6e3a1;
+    radius: 999;
+}
+
+slider {
+    accent-color: #89b4fa;
+}
+
+listbox {
+    background: #181825;
+    color: #cdd6f4;
+    border-color: #313244;
+    border-width: 1;
+    radius: 12;
+    padding: 6;
+    shadow: 10;
+    shadow-color: #44000000;
+    shadow-offset: 3;
+}
+
+listbox:hover {
+    border-color: #45475a;
+}
+
+tab {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-color: #313244;
+    border-width: 1;
+    radius: 14;
+    accent-color: #89b4fa;
+    shadow: 16;
+    shadow-color: #55000000;
+    shadow-offset: 4;
+}
+
+picture {
+    background: #181825;
+    border-color: #313244;
+    radius: 12;
+    shadow: 10;
+    shadow-color: #44000000;
+    shadow-offset: 3;
+}
+
+/* --- paleta semantica propia (S81-04), generada por tools/generar_paleta_skins.ps1 --- */
+/* acento #89b4fa, fondo #1e1e2e. Editar una clase cambia solo esa clase en esta skin. */
+.primary { background: #89B4FA; color: #212529; border-color: #7499D4; accent-color: #89B4FA; }
+.primary:hover { background: #6CA1F9; }
+.primary:pressed { background: #629BF8; }
+.secondary { background: #798CA9; color: #212529; border-color: #677790; accent-color: #798CA9; }
+.secondary:hover { background: #8F9FB7; }
+.secondary:pressed { background: #617798; }
+.success { background: #14C26D; color: #212529; border-color: #11A55D; accent-color: #14C26D; }
+.success:hover { background: #17E27F; }
+.success:pressed { background: #109D58; }
+.danger { background: #ED5979; color: #212529; border-color: #C94C67; accent-color: #ED5979; }
+.danger:hover { background: #EA3D63; }
+.danger:pressed { background: #E9345B; }
+.warning { background: #F4C715; color: #212529; border-color: #CFA912; accent-color: #F4C715; }
+.warning:hover { background: #F6CF37; }
+.warning:pressed { background: #D6AD0A; }
+.info { background: #1DBEE7; color: #212529; border-color: #19A2C4; accent-color: #1DBEE7; }
+.info:hover { background: #3DC7EA; }
+.info:pressed { background: #15A2C6; }
+.light { background: #EEF1F6; color: #212529; border-color: #CACDD1; accent-color: #EEF1F6; }
+.light:hover { background: #DAE1EB; }
+.light:pressed { background: #D3DBE8; }
+.dark { background: #1B222D; color: #FFFFFF; border-color: #171D26; accent-color: #1B222D; }
+.dark:hover { background: #283343; }
+.dark:pressed { background: #0C0F14; }
+.link { background: #1E1E2E; color: #89B4FA; border-width: 0; shadow: 0; }
+/* --- fin paleta semantica --- */

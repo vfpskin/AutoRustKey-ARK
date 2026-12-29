@@ -1,0 +1,17 @@
+AutoRustKey - Identidad visual
+==============================
+
+svg/  Vectores editables (icono en 3 variantes y logo horizontal en 2).
+png/  Iconos de 16 a 1024 px y logos a 2000 px, con esquinas transparentes.
+ico/  AutoRustKey.ico con 16, 32, 48, 64, 128 y 256 px (Windows).
+
+Colores
+  Oxido (fondo)         #8C4A32
+  Oxido oscuro          #6E3A27
+  Oxido vivo (letra R)  #EE9468
+  Crema                 #F2E4D0
+  Ambar (acento)        #E3A56B
+  Carbon                #231A16
+
+Tipografia: JetBrains Mono Bold (licencia SIL OFL 1.1). Las letras ya estan
+convertidas a vectores, no hace falta instalar la fuente.

@@ -1,0 +1,162 @@
+/* =============================================================================
+   galeria-claro.arkskin - demo 22, skin clara
+   -----------------------------------------------------------------------------
+   Aqui estan TODOS los degradados de la ventana. El .arkui solo reparte cajas
+   y les pone `class:`; el .ark no menciona ni un color. Si cambias un valor de
+   este archivo, la ventana entera cambia sin recompilar nada.
+   ============================================================================= */
+
+/* El fondo de la ventana tambien acepta degradado. */
+window { background: linear-gradient(#f7f9fc, #e8eef7); }
+
+/* --- Texto ---------------------------------------------------------------- */
+text { color: #1b2430; font-family: Segoe UI; font-size: 14; }
+text.display { color: #0d1822; font-size: 26; font-weight: bold; }
+text.muted { color: #5d6d83; }
+text.hint { color: #7b8a9c; font-size: 12; }
+text.section { color: #46566c; font-size: 11; font-weight: bold; }
+
+text.badge {
+    color: #073b40;
+    font-size: 12;
+    font-weight: bold;
+    background: linear-gradient(#8FE3E5, #FFE08A);
+    border-color: #17a2a8;
+    border-width: 1;
+    radius: 9;
+    padding: 8;
+}
+
+text.status {
+    color: #12202b;
+    background: #ffffff;
+    border-color: #d7dee8;
+    border-width: 1;
+    radius: 8;
+    padding: 7;
+}
+
+text.code {
+    color: #0c2a30;
+    font-family: Consolas;
+    font-size: 12;
+    background: #ffffff;
+    border-color: #d7dee8;
+    border-width: 1;
+    radius: 8;
+    padding: 8;
+}
+
+/* --- Cromo de la ventana -------------------------------------------------- */
+.shell { background: #ffffff; border-color: #dbe2ea; border-width: 1; radius: 16; }
+.hero { background: linear-gradient(#eef6ff, #eefbf5); border-color: #d6e4f2; border-width: 1; radius: 14; }
+
+/* --- Las seis tarjetas ----------------------------------------------------
+   Cada tarjeta es un contenedor `stack` del .arkui con una clase. La skin es
+   la que decide fondo, borde, radio y sombra: el .arkui no dice nada de eso. */
+.card_1 { background: #22C1C3; border-color: #17a2a8; border-width: 1; radius: 14; }
+.card_2 { background: linear-gradient(#22C1C3, #FDBB2D); border-color: #17a2a8; border-width: 1; radius: 14; }
+.card_3 { background: linear-gradient(#43E97B, #38F9D7, #F6D365); border-color: #2bb37a; border-width: 1; radius: 14; }
+.card_4 { background: linear-gradient(#F6D365, #FDA085); border-color: #d98f2b; border-width: 2; radius: 4; }
+.card_5 { background: linear-gradient(#E0C3FC, #8EC5FC); border-color: #9f8ad0; border-width: 1; radius: 14; shadow: 16; shadow-color: #33000000; shadow-offset: 5; }
+.card_6 { background: linear-gradient(#FBC2EB, #A6C1EE); border-color: #c98fc0; border-width: 1; radius: 14; }
+
+/* El texto de dentro es otra regla: el fondo del contenedor no se hereda. */
+text.card_title { color: #0d2027; font-size: 16; font-weight: bold; }
+text.card_body { color: #223340; font-size: 13; }
+text.card_code { color: #0c2a30; font-family: Consolas; font-size: 12; background: #ffffff; border-color: #ffffff; border-width: 1; radius: 7; padding: 7; }
+
+/* --- Botones --------------------------------------------------------------
+   `button` pinta el boton normal y `button.clase` el degradado. El `:hover`
+   es una regla aparte: si no la escribes, el degradado no cambia al pasar el
+   raton y el boton se queda sin respuesta visual. */
+button { background: linear-gradient(#ffffff, #eef2f7); color: #1b2430; border-color: #d7dee8; border-width: 1; radius: 10; padding: 9; }
+button:hover { background: linear-gradient(#ffffff, #e4ebf3); border-color: #b9c6d6; }
+
+button.degradado_a { background: linear-gradient(#22C1C3, #6DD5FA); color: #04262d; border-color: #17a2a8; font-weight: bold; }
+button.degradado_a:hover { background: linear-gradient(#38D2D4, #86E1FF); border-color: #17a2a8; }
+
+button.degradado_b { background: linear-gradient(#11998E, #38EF7D); color: #ffffff; border-color: #0e7f76; font-weight: bold; }
+button.degradado_b:hover { background: linear-gradient(#17ADA0, #4CFF90); border-color: #0e7f76; }
+
+button.degradado_c { background: linear-gradient(#F7971E, #FFD200); color: #3a2200; border-color: #d47f10; font-weight: bold; }
+button.degradado_c:hover { background: linear-gradient(#FFA733, #FFDE33); border-color: #d47f10; }
+
+button.degradado_d { background: linear-gradient(#F85032, #E73827); color: #ffffff; border-color: #c92e1f; font-weight: bold; }
+button.degradado_d:hover { background: linear-gradient(#FF6549, #F04A38); border-color: #c92e1f; }
+
+button.degradado_e { background: linear-gradient(#5B247A, #1BCEDF); color: #ffffff; border-color: #4a1c66; font-weight: bold; }
+button.degradado_e:hover { background: linear-gradient(#6E2E93, #35DEF0); border-color: #4a1c66; }
+
+/* --- Campos --------------------------------------------------------------- */
+combobox { background: #ffffff; color: #1b2430; border-color: #d7dee8; border-width: 1; radius: 8; padding: 7; }
+dropdownlist { background: #ffffff; color: #1b2430; border-color: #d7dee8; border-width: 1; radius: 8; padding: 7; }
+
+/* Checkbox / Radio / Toggle para esta paleta. */
+checkbox {
+    background: #ffffff;
+    color: #1b2430;
+    accent-color: #0f8b90;
+    border-color: #d7dee8;
+    border-width: 1;
+    radius: 6;
+    padding: 6;
+}
+
+radio {
+    background: #ffffff;
+    color: #1b2430;
+    accent-color: #0f8b90;
+    border-color: #d7dee8;
+    border-width: 1;
+    radius: 999;
+    padding: 6;
+}
+
+toggle {
+    background: #d7dee8;
+    accent-color: #0f8b90;
+    color: #1b2430;
+    radius: 999;
+    border-color: #d7dee8;
+    border-width: 1;
+}
+
+toggle:hover {
+    background: #eef6f7;
+}
+
+toggle:disabled {
+    disabled-background: #eef2f7;
+    disabled-accent-color: #8fc7c7;
+    disabled-color: #8a97a8;
+}
+
+/* --- paleta semantica propia (S81-04), generada por tools/generar_paleta_skins.ps1 --- */
+/* acento #0f8b90, fondo #f7f9fc. Editar una clase cambia solo esa clase en esta skin. */
+.primary { background: #0F8B90; color: #FFFFFF; border-color: #0D767A; accent-color: #0F8B90; }
+.primary:hover { background: #12AAB0; }
+.primary:pressed { background: #0B676B; }
+.secondary { background: #527D7F; color: #FFFFFF; border-color: #466A6C; accent-color: #527D7F; }
+.secondary:hover { background: #609295; }
+.secondary:pressed { background: #426566; }
+.success { background: #16A157; color: #212529; border-color: #13894A; accent-color: #16A157; }
+.success:hover { background: #1AC068; }
+.success:pressed { background: #117D44; }
+.danger { background: #E01F49; color: #FFFFFF; border-color: #BE1A3E; accent-color: #E01F49; }
+.danger:hover { background: #E43E62; }
+.danger:pressed { background: #BC1A3D; }
+.warning { background: #EDC31C; color: #212529; border-color: #C9A618; accent-color: #EDC31C; }
+.warning:hover { background: #F0CC3D; }
+.warning:pressed { background: #D0A910; }
+.info { background: #1CAEC9; color: #212529; border-color: #1894AB; accent-color: #1CAEC9; }
+.info:hover { background: #28C4E1; }
+.info:pressed { background: #178FA5; }
+.light { background: #EEF6F6; color: #212529; border-color: #CAD1D1; accent-color: #EEF6F6; }
+.light:hover { background: #DAEBEB; }
+.light:pressed { background: #D3E8E8; }
+.dark { background: #1B2C2D; color: #FFFFFF; border-color: #172526; accent-color: #1B2C2D; }
+.dark:hover { background: #284243; }
+.dark:pressed { background: #0C1314; }
+.link { background: #F7F9FC; color: #0F8B90; border-width: 0; shadow: 0; }
+/* --- fin paleta semantica --- */

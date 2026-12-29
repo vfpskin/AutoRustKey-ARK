@@ -1,0 +1,275 @@
+arkui 2
+
+; Ark2Exe: header, the four files, the action row and the result.
+; The look is in ark2exe.arkskin.
+
+designer {
+  grid-step: 10
+}
+
+window {
+  title: "Ark2Exe - AutoRustKey compiler"
+  width: 780
+  height: 620
+  min-width: 680
+  min-height: 560
+  theme: light
+  on.close: OnClose
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+
+  stack vertical shell {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 0
+    class: page
+
+    stack horizontal header {
+      width: fill
+      height: 76
+      spacing: 14
+      padding: 14 22
+      align: center
+      class: header
+
+      control picture logo {
+        text: ""
+        width: 46
+        height: 46
+      }
+
+      stack vertical titles {
+        width: fill
+        height: 48
+        spacing: 2
+        padding: 0
+
+        control text title {
+          text: "Ark2Exe"
+          width: fill
+          height: 27
+          class: title
+        }
+
+        control text subtitle {
+          text: "Turn an .ark script into a standalone .exe"
+          width: fill
+          height: 19
+          class: dim
+        }
+      }
+
+      control button help {
+        text: "Help"
+        width: 84
+        height: 34
+        class: quiet
+        on.click: ShowHelp
+      }
+    }
+
+    stack vertical body {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 18 22 20 22
+
+      stack vertical files {
+        width: fill
+        height: 210
+        spacing: 10
+        padding: 18
+        class: card
+
+        stack horizontal source_row {
+          width: fill
+          padding: 0
+          height: 36
+          spacing: 10
+          align: center
+
+          control text source_label {
+            text: "Script"
+            width: 112
+            height: 20
+            class: label
+          }
+
+          control edit source {
+            text: ""
+            placeholder: "The .ark file to convert"
+            width: fill
+            height: 36
+          }
+
+          control button source_browse {
+            text: "Browse..."
+            width: 92
+            height: 36
+            on.click: BrowseSource
+          }
+        }
+
+        stack horizontal out_row {
+          width: fill
+          padding: 0
+          height: 36
+          spacing: 10
+          align: center
+
+          control text out_label {
+            text: "Save as"
+            width: 112
+            height: 20
+            class: label
+          }
+
+          control edit out {
+            text: ""
+            placeholder: "The .exe to create"
+            width: fill
+            height: 36
+          }
+
+          control button out_browse {
+            text: "Browse..."
+            width: 92
+            height: 36
+            on.click: BrowseOut
+          }
+        }
+
+        stack horizontal icon_row {
+          width: fill
+          padding: 0
+          height: 36
+          spacing: 10
+          align: center
+
+          control text icon_label {
+            text: "Icon"
+            width: 112
+            height: 20
+            class: label
+          }
+
+          control edit icon {
+            text: ""
+            placeholder: "Optional .ico file"
+            width: fill
+            height: 36
+          }
+
+          control button icon_browse {
+            text: "Browse..."
+            width: 92
+            height: 36
+            on.click: BrowseIcon
+          }
+        }
+
+        stack horizontal base_row {
+          width: fill
+          padding: 0
+          height: 36
+          spacing: 10
+          align: center
+
+          control text base_label {
+            text: "Interpreter"
+            width: 112
+            height: 20
+            class: label
+          }
+
+          control edit base {
+            text: ""
+            placeholder: "The ark.exe that goes inside the .exe"
+            width: fill
+            height: 36
+          }
+
+          control button base_browse {
+            text: "Browse..."
+            width: 92
+            height: 36
+            on.click: BrowseBase
+          }
+        }
+      }
+
+      stack horizontal actions {
+        width: fill
+        padding: 0
+        height: 42
+        spacing: 12
+        align: center
+
+        control toggle open_folder {
+          text: "Open the folder when done"
+          width: 232
+          height: 26
+        }
+
+        control text actions_gap {
+          text: ""
+          width: fill
+          height: 20
+        }
+
+        control button convert {
+          text: "Convert"
+          width: 168
+          height: 42
+          class: main
+          on.click: Convert
+        }
+      }
+
+      stack vertical result {
+        width: fill
+        height: fill
+        spacing: 10
+        padding: 12 18 18 18
+        class: card
+
+        stack horizontal result_head {
+          width: fill
+          padding: 0
+          height: 30
+          spacing: 10
+          align: center
+
+          control text status {
+            text: "Ready"
+            width: fill
+            height: 20
+            class: status
+          }
+
+          control button clear_log {
+            text: "Clear"
+            width: 74
+            height: 30
+            class: quiet
+            on.click: ClearLog
+          }
+        }
+
+        control edit log {
+          text: ""
+          rows: 5
+          width: fill
+          height: fill
+          class: log
+        }
+      }
+    }
+  }
+}

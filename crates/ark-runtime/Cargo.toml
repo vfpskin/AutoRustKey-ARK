@@ -1,0 +1,14 @@
+[package]
+name = "ark-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Interpreter and built-in functions for AutoRustKey scripts."
+
+[dependencies]
+ark-script = { path = "../ark-script" }
+ark-hotkey = { path = "../ark-hotkey" }
+ark-win = { path = "../ark-win" }
+ark-gui = { path = "../ark-gui" }
+ark-db = { path = "../ark-db" }
+ark-ui = { path = "../ark-ui" }

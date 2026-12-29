@@ -1,0 +1,21 @@
+# AutoRustKey - byte-stable installer payload on every clone.
+#
+# Windows clones normally use core.autocrlf=true. Without these rules, any
+# checkout/merge rewrites a text file as CRLF, so the SAME sources produce a
+# setup with a DIFFERENT SHA-256 on another machine. Found 12-nov-2026:
+# docs/INSTALADOR.md became 261 CRLF (17025 B) while the setup built minutes
+# earlier held 261 LF (16764 B). Content was identical; the raw cmp was not.
+#
+# These are exactly the text types copied by installer/build_installer.ps1
+# (12 docs/*.md, LEEME.md, 15 *.ark, 9 *.arkskin). `eol=lf` overrides
+# core.autocrlf for these paths, on this PC and on the other PC alike.
+# Binary payload files (*.exe, *.dll, *.ico, *.png, *.db) are deliberately
+# NOT marked as text; Git leaves them alone.
+#
+# Verification: tools/verify_payload.ps1 compares both raw bytes and
+# CRLF-normalized content.
+
+.gitattributes text eol=lf
+*.md      text eol=lf
+*.ark     text eol=lf
+*.arkskin text eol=lf

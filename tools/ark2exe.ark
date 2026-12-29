@@ -1,0 +1,174 @@
+; ark2exe.ark - compilation GUI (Ahk2Exe equivalent)
+; Built with:
+;   ark.exe --compile tools\ark2exe.ark --out ark2exe.exe --icon AutoRustKey.ico
+; The resulting .exe embeds this .ark, its .arkui and, with FileInstall, the skin and the logo.
+
+#ArkUI "ark2exe.arkui"
+
+; A compiled script carries no .arkskin of its own: these two files travel inside
+; and come out to a temporary folder at startup.
+looks := A_Temp . "\ark2exe"
+DirCreate(looks)
+FileInstall("ark2exe.arkskin", looks . "\ark2exe.arkskin", 1)
+FileInstall("..\examples\demos\ark_icon.png", looks . "\logo.png", 1)
+ArkUI.LoadSkin(looks . "\ark2exe.arkskin")
+ArkUI["logo"].Value := looks . "\logo.png"
+
+compiler := A_ScriptDir . "\ark.exe"
+if !FileExist(compiler) {
+    compiler := A_ARKPath
+}
+base_default := compiler
+
+ArkUI["base"].Text := base_default
+ArkUI["log"].ReadOnly := true
+
+; Non-interactive mode for automation/CI:
+;   ark2exe.exe source.ark output.exe [icon.ico]
+if (A_Args.Length >= 2) {
+    ArkUI["source"].Text := A_Args[1]
+    ArkUI["out"].Text := A_Args[2]
+    if (A_Args.Length >= 3) {
+        ArkUI["icon"].Text := A_Args[3]
+    }
+    Convert(0, "")
+    ExitApp()
+}
+
+; What happened, in the colored line, and its detail below. kind: "", "busy", "ok" or "error".
+Report(kind, title, detail := "") {
+    ArkUI["status"].Text := title
+    ArkUI["status"].Class := kind = "" ? "status" : "status-" . kind
+    ArkUI["log"].Value := detail
+}
+
+BrowseSource(ctrl, event) {
+    chosen := FileSelectFile("1", A_ScriptDir, "Select .ark script", "ARK scripts (*.ark)|*.ark|All files (*.*)|*.*")
+    if (chosen = "") {
+        return
+    }
+    ArkUI["source"].Text := chosen
+    if (Trim(ArkUI["out"].Text) = "") {
+        ArkUI["out"].Text := ChangeExt(chosen, ".exe")
+    }
+}
+
+BrowseBase(ctrl, event) {
+    chosen := FileSelectFile("1", A_ScriptDir, "Select base interpreter", "Executables (*.exe)|*.exe|All files (*.*)|*.*")
+    if (chosen != "") {
+        ArkUI["base"].Text := chosen
+    }
+}
+
+BrowseIcon(ctrl, event) {
+    chosen := FileSelectFile("1", A_ScriptDir, "Select icon", "Icons (*.ico)|*.ico|All files (*.*)|*.*")
+    if (chosen != "") {
+        ArkUI["icon"].Text := chosen
+    }
+}
+
+BrowseOut(ctrl, event) {
+    initial := Trim(ArkUI["out"].Text)
+    if (initial = "") {
+        initial := ChangeExt(Trim(ArkUI["source"].Text), ".exe")
+    }
+    chosen := FileSelectFile("S", initial, "Save executable", "Executables (*.exe)|*.exe|All files (*.*)|*.*")
+    if (chosen != "") {
+        ArkUI["out"].Text := ChangeExt(chosen, ".exe")
+    }
+}
+
+ChangeExt(path, ext) {
+    if (path = "") {
+        return ""
+    }
+    dot := InStr(path, ".", 0, -1)
+    slash := InStr(path, "\", 0, -1)
+    if (dot > slash) {
+        return SubStr(path, 1, dot - 1) . ext
+    }
+    return path . ext
+}
+
+Convert(ctrl, event) {
+    src := Trim(ArkUI["source"].Text)
+    if (src = "" || !FileExist(src)) {
+        Report("error", "The script does not exist", src)
+        MsgBox("Choose an existing .ark script.", "Ark2Exe", "Icon!")
+        return
+    }
+
+    out := Trim(ArkUI["out"].Text)
+    if (out = "") {
+        out := ChangeExt(src, ".exe")
+        ArkUI["out"].Text := out
+    }
+    base := Trim(ArkUI["base"].Text)
+    if (base = "" || !FileExist(base)) {
+        Report("error", "The interpreter does not exist", base)
+        MsgBox("Choose a valid ark.exe as Interpreter.", "Ark2Exe", "Icon!")
+        return
+    }
+    icon := Trim(ArkUI["icon"].Text)
+    if (icon != "" && !FileExist(icon)) {
+        Report("error", "The icon does not exist", icon)
+        MsgBox("The specified icon does not exist.", "Ark2Exe", "Icon!")
+        return
+    }
+
+    log := A_Temp . "\ark2exe_" . A_TickCount . ".log"
+    bat := A_Temp . "\ark2exe_" . A_TickCount . ".bat"
+    cmd := '"' . compiler . '" --compile "' . src . '" --out "' . out . '" --bin "' . base . '"'
+    if (icon != "") {
+        cmd := cmd . ' --icon "' . icon . '"'
+    }
+    FileWrite("@echo off`r`n" . cmd . ' > "' . log . '" 2>&1' . "`r`n", bat)
+    Report("busy", "Converting...")
+    ArkUI["convert"].Enabled := false
+    try
+        code := RunWait('cmd /c "' . bat . '"', , "Hide")
+    finally
+        ArkUI["convert"].Enabled := true
+    output := ""
+    if (FileExist(log)) {
+        output := FileRead(log, "UTF-8")
+    }
+    TryDelete(bat)
+    TryDelete(log)
+    if (output = "") {
+        output := "(no output)"
+    }
+
+    if (code = 0) {
+        Report("ok", "Done: the .exe is ready", out . "`n`n" . output)
+        if (ArkUI["open_folder"].Value) {
+            Run('explorer.exe /select,"' . out . '"')
+        }
+    } else {
+        Report("error", "Could not convert (code " . code . ")", output)
+    }
+}
+
+TryDelete(path) {
+    try {
+        FileDelete(path)
+    }
+}
+
+ClearLog(ctrl, event) {
+    Report("", "Ready")
+}
+
+ShowHelp(ctrl, event) {
+    MsgBox("Ark2Exe compiles an .ark (and its .arkui) into a standalone .exe.`n`n"
+        . "Script: the .ark to convert`n"
+        . "Save as: the .exe to create`n"
+        . "Icon: optional .ico`n"
+        . "Interpreter: the ark.exe that goes inside the .exe`n`n"
+        . "The .exe embeds the script and the .arkui; .arkskin skins"
+        . " must be distributed alongside the executable.", "Ark2Exe", "Icon!")
+}
+
+OnClose(gui, event) {
+    ExitApp()
+}

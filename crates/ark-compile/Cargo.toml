@@ -1,0 +1,8 @@
+[package]
+name = "ark-compile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Standalone compiler support for AutoRustKey: embeds an .ark/.ahk script into an exe (Ahk2Exe equivalent)."
+
+[dependencies]

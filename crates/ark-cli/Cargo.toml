@@ -1,0 +1,19 @@
+[package]
+name = "ark-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ark.exe: the AutoRustKey launcher."
+
+[[bin]]
+name = "ark"
+path = "src/main.rs"
+
+[dependencies]
+ark-script = { path = "../ark-script" }
+ark-hotkey = { path = "../ark-hotkey" }
+ark-runtime = { path = "../ark-runtime" }
+ark-win = { path = "../ark-win" }
+ark-compile = { path = "../ark-compile" }
+ark-ui = { path = "../ark-ui" }
+ark-gui = { path = "../ark-gui" }

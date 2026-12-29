@@ -1,0 +1,37 @@
+/* Ark2Exe: light and warm, with the terracotta of the AutoRustKey logo. */
+window { background: #F7F3EF;  color: #2B211C;  accent-color: #A8512F;  border-color: #E7DDD4;  title-background: #FFFFFF;  title-color: #2B211C;  font-family: Plus Jakarta Sans;  font-size: 14; }
+
+.page { background: #F7F3EF;  border-width: 0;  radius: 0;  shadow: none; }
+.header { background: #FFFFFF;  border-width: 0;  radius: 0;  shadow: none; }
+.header::after { content: "";  left: 0;  right: 0;  bottom: 0;  height: 2px;  background: linear-gradient(90deg, #A8512F, #E3A36B); }
+.card { background: #FFFFFF;  border-color: #E7DDD4;  border-width: 1;  radius: 14;  shadow: none; }
+picture { background: transparent;  border-width: 0;  shadow: none;  padding: 0; }
+
+/* Text */
+text { color: #2B211C;  font-family: Plus Jakarta Sans;  font-size: 14; }
+.title { font-family: Plus Jakarta Sans ExtraBold;  font-size: 21; }
+.dim { color: #75665C;  font-size: 13; }
+.label { font-family: Plus Jakarta Sans SemiBold;  font-size: 13;  color: #54463D; }
+.status, .status-busy, .status-ok, .status-error { font-family: Plus Jakarta Sans Bold;  font-size: 14; }
+.status { color: #75665C; }
+.status-busy { color: #A8512F; }
+.status-ok { color: #1C7A4D; }
+.status-error { color: #B3261E; }
+
+/* Fields */
+edit { background: #FBF9F7;  color: #2B211C;  border-color: #DCCFC4;  border-width: 1;  radius: 9;  shadow: none;  padding: 11;  font-family: Plus Jakarta Sans;  font-size: 13;  placeholder-color: #85766B;  muted-color: #85766B;  transition: border-color 160ms; }
+edit:hover { border-color: #C9B4A4; }
+edit:focus { border-color: #A8512F;  focus-ring: #F6E3D8; }
+edit.log { font-family: JetBrains Mono;  font-size: 12;  scrollbar-track: #F3ECE6;  scrollbar-thumb: #C9B4A4; }
+toggle { background: #DCCFC4;  color: #2B211C;  accent-color: #A8512F;  border-width: 0;  radius: 999;  font-family: Plus Jakarta Sans Medium;  font-size: 13; }
+
+/* Buttons */
+button { background: #FFFFFF;  color: #54463D;  border-color: #DCCFC4;  border-width: 1;  radius: 9;  shadow: none;  font-family: Plus Jakarta Sans SemiBold;  font-size: 13;  focus-ring: #E9C3AF;  transition: background-color 160ms, border-color 160ms, color 160ms; }
+button:hover { background: #FBEFE8;  border-color: #A8512F;  color: #8C4226; }
+button:pressed { background: #F3DDD0; }
+button.quiet { background: #F7F3EF;  border-width: 0; }
+button.quiet:hover { background: #F6E3D8;  color: #8C4226; }
+button.main { background: #A8512F;  color: #FFFFFF;  border-width: 0;  radius: 11;  font-family: Plus Jakarta Sans Bold;  font-size: 15; }
+button.main:hover { background: #8C4226;  color: #FFFFFF; }
+button.main:pressed { background: #74351E;  color: #FFFFFF; }
+button.main:disabled { background: #E0CFC5;  color: #75665C; }

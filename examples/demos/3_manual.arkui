@@ -1,0 +1,3542 @@
+arkui 3
+
+; Demo 3: the manuals, live. One page per subject; each page is a panel and only
+; one shows at a time. The strip at the bottom belongs to the window: it always
+; shows the line that just ran and what it returned.
+
+window {
+  title: "ARK - Manual"
+  width: 1180
+  height: 670
+  min-width: 1180
+  min-height: 670
+  theme: light
+  on.size: OnSize
+  on.close: OnClose
+}
+grid root {
+  rows: 1
+  columns: 1
+  padding: 0
+  stack horizontal body {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 0
+    control sidebar nav {
+      width: 200
+      expanded-width: 200
+      expand-on-hover: false
+      expanded: true
+      float: false
+      anchor: left
+      radius: 0
+      on.change: Navigate
+      header {
+        height: 58
+        padding: 12 16
+        stack vertical brand {
+          width: fill
+          height: fill
+          spacing: 0
+          padding: 0
+          control text t95 {
+            text: "ARK manual"
+            class: brand
+            width: fill
+            height: 20
+          }
+          control text t96 {
+            text: "Every subject, working"
+            class: brand-sub
+            width: fill
+            height: 16
+          }
+        }
+      }
+      footer {
+        height: 48
+        padding: 10 16
+        stack vertical foot {
+          width: fill
+          height: fill
+          spacing: 0
+          padding: 0
+          control toggle dark {
+            text: "Dark skin"
+            on.change: ChangeSkin
+            width: fill
+            height: 28
+          }
+        }
+      }
+      sidebar.section1 {
+        Text: "LOOK"
+        Section: true
+      }
+      sidebar.item2 {
+        Text: "Controls"
+        Height: 32
+      }
+      sidebar.item3 {
+        Text: "Text and buttons"
+        Height: 32
+      }
+      sidebar.item4 {
+        Text: "Gradients"
+        Height: 32
+      }
+      sidebar.item5 {
+        Text: "Effects"
+        Height: 32
+      }
+      sidebar.item6 {
+        Text: "Motion"
+        Height: 32
+      }
+      sidebar.section7 {
+        Text: "DATA"
+        Section: true
+      }
+      sidebar.item8 {
+        Text: "Lists"
+        Height: 32
+      }
+      sidebar.item9 {
+        Text: "List colors"
+        Height: 32
+      }
+      sidebar.item10 {
+        Text: "Database"
+        Height: 32
+      }
+      sidebar.section11 {
+        Text: "INTERACTION"
+        Section: true
+      }
+      sidebar.item12 {
+        Text: "Panels and menus"
+        Height: 32
+      }
+      sidebar.item13 {
+        Text: "Dialogs"
+        Height: 32
+      }
+      sidebar.item14 {
+        Text: "Keys and mouse"
+        Height: 32
+      }
+      sidebar.section15 {
+        Text: "SCRIPT"
+        Section: true
+      }
+      sidebar.item16 {
+        Text: "The language"
+        Height: 32
+      }
+      sidebar.item17 {
+        Text: "Windows"
+        Height: 32
+      }
+    }
+    stack vertical box98 {
+      width: fill
+      height: fill
+      spacing: 0
+      padding: 0
+      control text t97 {
+        text: ""
+        width: fill
+        height: fill
+      }
+      stack vertical box99 {
+        width: fill
+        height: 92
+        spacing: 6
+        padding: 12 26
+        class: strip
+        control text code {
+          text: ""
+          class: code
+          wrap: true
+          width: fill
+          height: 40
+        }
+        control text result {
+          text: ""
+          class: result
+          width: fill
+          height: 20
+        }
+      }
+    }
+  }
+}
+panel p_controls {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box103 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box104 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t100 {
+        text: "Controls"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t101 {
+        text: "Manual: docs/ARKUI.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t102 {
+      text: "Touch anything: the line that reads it appears below."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box105 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box106 {
+        width: 34%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t1 {
+          text: "Fields"
+          class: section
+          width: fill
+          height: 20
+        }
+        control edit c_edit {
+          placeholder: "Name of the customer"
+          clearable: true
+          on.change: Changed
+          text: ""
+          width: fill
+          height: 34
+        }
+        control edit c_price {
+          prefix: "$"
+          suffix: "each"
+          hint: "F2"
+          on.change: Changed
+          text: ""
+          width: fill
+          height: 34
+        }
+        control combobox c_combo {
+          text: "Buenos Aires|Lima|Madrid|Mexico"
+          on.change: Changed
+          width: fill
+          height: 34
+        }
+        control dropdownlist c_drop {
+          text: "Small|Medium|Large"
+          on.change: Changed
+          width: fill
+          height: 34
+        }
+        control datetime c_date {
+          text: "yyyy-MM-dd"
+          on.change: Changed
+          width: fill
+          height: 34
+        }
+        control slider c_slider {
+          value: 40
+          on.change: Changed
+          width: fill
+          height: 28
+        }
+        control progress c_progress {
+          value: 40
+          width: fill
+          height: 12
+        }
+      }
+      stack vertical box107 {
+        width: 30%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t2 {
+          text: "Choices"
+          class: section
+          width: fill
+          height: 20
+        }
+        control checkbox c_check {
+          text: "Send a copy"
+          on.click: Changed
+          width: fill
+          height: 26
+        }
+        control radiobutton c_radio1 {
+          text: "Cash"
+          on.click: Changed
+          width: fill
+          height: 26
+        }
+        control radiobutton c_radio2 {
+          text: "Card"
+          on.click: Changed
+          width: fill
+          height: 26
+        }
+        control toggle c_toggle {
+          text: "Notifications"
+          on.change: Changed
+          width: fill
+          height: 28
+        }
+        control toggle c_toggle2 {
+          text: "Not available"
+          width: fill
+          height: 28
+        }
+        control listbox c_list {
+          text: "Apple|Banana|Cherry|Grape|Orange|Peach"
+          on.change: Changed
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical box108 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t3 {
+          text: "Tree and calendar"
+          class: section
+          width: fill
+          height: 20
+        }
+        control treeview c_tree {
+          on.change: Changed
+          width: fill
+          height: fill
+        }
+        control monthcal c_cal {
+          on.change: Changed
+          width: fill
+          height: 210
+        }
+      }
+    }
+    stack horizontal box109 {
+      width: fill
+      height: 34
+      spacing: 8
+      padding: 0
+      control text t4 {
+        text: "While it runs:"
+        class: dim
+        width: 100
+        height: 34
+      }
+      control button c_ro {
+        text: "Read only"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+      control button c_dis {
+        text: "Disable"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+      control button c_hide {
+        text: "Hide"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+      control button c_move {
+        text: "Move"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+      control button c_focus {
+        text: "Focus"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+      control button c_reset {
+        text: "Restore"
+        class: btn
+        on.click: ControlAct
+        width: fill
+        height: 34
+      }
+    }
+  }
+}
+panel p_text {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box113 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box114 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t110 {
+        text: "Text and buttons"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t111 {
+        text: "Manual: docs/SKINS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t112 {
+      text: "Wrapping, icons inside buttons and the nine ready-made classes."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box115 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box116 {
+        width: 50%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t9 {
+          text: "Text"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t5 {
+          text: "No wrap"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control text t6 {
+          text: "Text that does not fit in its width is cut, unless the control or the skin asks for wrap. Then it continues on the next line."
+          width: 400
+          height: 20
+        }
+        control text t7 {
+          text: "wrap: true"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control text t8 {
+          text: "Text that does not fit in its width is cut, unless the control or the skin asks for wrap. Then it continues on the next line."
+          wrap: true
+          width: 400
+          height: 40
+        }
+      }
+      stack vertical box117 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t12 {
+          text: "Edit"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t10 {
+          text: "rows: 3, wraps and scrolls"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit t_wrap {
+          rows: 3
+          wrap: true
+          class: loose
+          text: ""
+          width: fill
+          height: fill
+        }
+        control text t11 {
+          text: "wrap: false, lines are not split"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit t_nowrap {
+          rows: 2
+          wrap: false
+          class: loose
+          text: ""
+          width: fill
+          height: 44
+        }
+      }
+    }
+    stack vertical box118 {
+      width: fill
+      height: 104
+      spacing: 8
+      padding: 14 16
+      class: card
+      control text t13 {
+        text: "Icons"
+        class: section
+        width: fill
+        height: 20
+      }
+      stack horizontal box119 {
+        width: fill
+        height: 44
+        spacing: 10
+        padding: 0
+        align: center
+        control button i_left {
+          text: "Left"
+          icon: "showcase-form.png"
+          class: btn ico
+          on.click: IconAct
+          width: 150
+          height: 40
+        }
+        control button i_right {
+          text: "Right"
+          icon: "showcase-form.png"
+          icon-align: right
+          class: btn ico
+          on.click: IconAct
+          width: 150
+          height: 40
+        }
+        control button i_only {
+          icon: "showcase-data.png"
+          icon-align: center
+          class: btn ico
+          tooltip: "Icon only"
+          on.click: IconAct
+          text: ""
+          width: 44
+          height: 40
+        }
+        control button i_svg {
+          text: "SVG"
+          icon: "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='#0F9D8A'/><path d='M7 12l4 4 7-8' fill='none' stroke='#fff' stroke-width='3'/></svg>"
+          class: btn
+          on.click: IconAct
+          width: 150
+          height: 40
+        }
+        control button i_off {
+          text: "Disabled"
+          icon: "showcase-data.png"
+          class: btn ico
+          width: 150
+          height: 40
+        }
+        control button i_swap {
+          text: "Change its icon"
+          icon: "showcase-home.png"
+          class: btn ico
+          on.click: IconAct
+          width: fill
+          height: 40
+        }
+      }
+    }
+    stack vertical box120 {
+      width: fill
+      height: 118
+      spacing: 8
+      padding: 14 16
+      class: card
+      control text t23 {
+        text: "Ready-made classes"
+        class: section
+        width: fill
+        height: 20
+      }
+      stack horizontal box121 {
+        width: fill
+        height: 34
+        spacing: 6
+        padding: 0
+        control button s_primary {
+          text: "Primary"
+          class: primary
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_secondary {
+          text: "Secondary"
+          class: secondary
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_success {
+          text: "Success"
+          class: success
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_danger {
+          text: "Danger"
+          class: danger
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_warning {
+          text: "Warning"
+          class: warning
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_info {
+          text: "Info"
+          class: info
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_light {
+          text: "Light"
+          class: light
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_dark {
+          text: "Dark"
+          class: dark
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+        control button s_link {
+          text: "Link"
+          class: link
+          on.click: ClassAct
+          width: fill
+          height: 34
+        }
+      }
+      stack horizontal box122 {
+        width: fill
+        height: 20
+        spacing: 6
+        padding: 0
+        control text t14 {
+          text: "primary"
+          class: on-primary
+          width: fill
+          height: 20
+        }
+        control text t15 {
+          text: "secondary"
+          class: on-secondary
+          width: fill
+          height: 20
+        }
+        control text t16 {
+          text: "success"
+          class: on-success
+          width: fill
+          height: 20
+        }
+        control text t17 {
+          text: "danger"
+          class: on-danger
+          width: fill
+          height: 20
+        }
+        control text t18 {
+          text: "warning"
+          class: on-warning
+          width: fill
+          height: 20
+        }
+        control text t19 {
+          text: "info"
+          class: on-info
+          width: fill
+          height: 20
+        }
+        control text t20 {
+          text: "light"
+          class: on-light
+          width: fill
+          height: 20
+        }
+        control text t21 {
+          text: "dark"
+          class: on-dark
+          width: fill
+          height: 20
+        }
+        control text t22 {
+          text: "link"
+          class: on-link
+          width: fill
+          height: 20
+        }
+      }
+    }
+  }
+}
+panel p_gradients {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box126 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box127 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t123 {
+        text: "Gradients"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t124 {
+        text: "Manual: docs/SKINS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t125 {
+      text: "Type two colors: the sample is repainted on every key."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box128 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box129 {
+        width: 44%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t24 {
+          text: "From the script"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box130 {
+          width: fill
+          height: 34
+          spacing: 10
+          padding: 0
+          control edit g_a {
+            text: "#22C1C3"
+            class: loose
+            on.change: GradientTyped
+            width: fill
+            height: 34
+          }
+          control edit g_b {
+            text: "#FDBB2D"
+            class: loose
+            on.change: GradientTyped
+            width: fill
+            height: 34
+          }
+          control button g_swap {
+            text: "Swap"
+            class: btn
+            on.click: GradientAct
+            width: 70
+            height: 34
+          }
+        }
+        stack vertical g_sample {
+          width: fill
+          height: fill
+          spacing: 10
+          padding: 0
+          class: sample
+        }
+        stack horizontal box131 {
+          width: fill
+          height: 32
+          spacing: 6
+          padding: 0
+          control button g_p1 {
+            text: "Tropical"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+          control button g_p2 {
+            text: "Citrus"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+          control button g_p3 {
+            text: "Ocean"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+          control button g_p4 {
+            text: "Sunset"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+        }
+        stack horizontal box132 {
+          width: fill
+          height: 32
+          spacing: 6
+          padding: 0
+          control button g_solid {
+            text: "Solid"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+          control button g_panel {
+            text: "On a floating panel"
+            class: btn
+            on.click: GradientAct
+            width: fill
+            height: 32
+          }
+        }
+      }
+      stack vertical box133 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t37 {
+          text: "From the skin"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box134 {
+          width: fill
+          height: fill
+          spacing: 10
+          padding: 0
+          stack vertical box135 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr1
+            control text t25 {
+              text: "Two colors"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t26 {
+              text: "linear-gradient(a, b)"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+          stack vertical box136 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr2
+            control text t27 {
+              text: "Three stops"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t28 {
+              text: "linear-gradient(a, b, c)"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+        }
+        stack horizontal box137 {
+          width: fill
+          height: fill
+          spacing: 10
+          padding: 0
+          stack vertical box138 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr3
+            control text t29 {
+              text: "To the right"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t30 {
+              text: "linear-gradient(90deg, a, b)"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+          stack vertical box139 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr4
+            control text t31 {
+              text: "Diagonal"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t32 {
+              text: "linear-gradient(135deg, a, b)"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+        }
+        stack horizontal box140 {
+          width: fill
+          height: fill
+          spacing: 10
+          padding: 0
+          stack vertical box141 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr5
+            control text t33 {
+              text: "Flat"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t34 {
+              text: "background: a"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+          stack vertical box142 {
+            width: fill
+            height: fill
+            spacing: 2
+            padding: 10 12
+            class: gr6
+            control text t35 {
+              text: "Radial"
+              class: on-grad
+              width: fill
+              height: 18
+            }
+            control text t36 {
+              text: "radial-gradient(a, b)"
+              class: on-grad small
+              width: fill
+              height: 16
+            }
+          }
+        }
+      }
+    }
+  }
+}
+panel p_effects {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box146 {
+    width: fill
+    height: fill
+    spacing: 9
+    padding: 16 26
+    stack horizontal box147 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t143 {
+        text: "Effects"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t144 {
+        text: "Manual: docs/SKINS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t145 {
+      text: "83 effects written only in the skin. Move the mouse over them; click for the class name."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box148 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_grow {
+        text: "Grow"
+        class: fx grow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shrink {
+        text: "Shrink"
+        class: fx shrink
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_pulse {
+        text: "Pulse"
+        class: fx pulse
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_pulse_grow {
+        text: "Pulse Grow"
+        class: fx pulse-grow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_pulse_shrink {
+        text: "Pulse Shrink"
+        class: fx pulse-shrink
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_push {
+        text: "Push"
+        class: fx push
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_pop {
+        text: "Pop"
+        class: fx pop
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box149 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_bounce_in {
+        text: "Bounce In"
+        class: fx bounce-in
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bounce_out {
+        text: "Bounce Out"
+        class: fx bounce-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_rotate {
+        text: "Rotate"
+        class: fx rotate
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_grow_rotate {
+        text: "Grow Rotate"
+        class: fx grow-rotate
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_float {
+        text: "Float"
+        class: fx float
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_sink {
+        text: "Sink"
+        class: fx sink
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bob {
+        text: "Bob"
+        class: fx bob
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box150 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_hang {
+        text: "Hang"
+        class: fx hang
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_skew {
+        text: "Skew"
+        class: fx skew
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_skew_forward {
+        text: "Skew Forward"
+        class: fx skew-forward
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_skew_backward {
+        text: "Skew Backward"
+        class: fx skew-backward
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_horizontal {
+        text: "Wobble Horizontal"
+        class: fx wobble-horizontal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_vertical {
+        text: "Wobble Vertical"
+        class: fx wobble-vertical
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_to_bottom_right {
+        text: "Wobble To B. Right"
+        class: fx wobble-to-bottom-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box151 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_wobble_to_top_right {
+        text: "Wobble To T. Right"
+        class: fx wobble-to-top-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_top {
+        text: "Wobble Top"
+        class: fx wobble-top
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_bottom {
+        text: "Wobble Bottom"
+        class: fx wobble-bottom
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_wobble_skew {
+        text: "Wobble Skew"
+        class: fx wobble-skew
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_buzz {
+        text: "Buzz"
+        class: fx buzz
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_buzz_out {
+        text: "Buzz Out"
+        class: fx buzz-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_forward {
+        text: "Forward"
+        class: fx forward
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box152 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_backward {
+        text: "Backward"
+        class: fx backward
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_fade {
+        text: "Fade"
+        class: fx fade
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_back_pulse {
+        text: "Back Pulse"
+        class: fx back-pulse
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_sweep_to_right {
+        text: "Sweep To Right"
+        class: fx sweep-to-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_sweep_to_left {
+        text: "Sweep To Left"
+        class: fx sweep-to-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_sweep_to_bottom {
+        text: "Sweep To Bottom"
+        class: fx sweep-to-bottom
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_sweep_to_top {
+        text: "Sweep To Top"
+        class: fx sweep-to-top
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box153 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_bounce_to_right {
+        text: "Bounce To Right"
+        class: fx bounce-to-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bounce_to_left {
+        text: "Bounce To Left"
+        class: fx bounce-to-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bounce_to_bottom {
+        text: "Bounce To Bottom"
+        class: fx bounce-to-bottom
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bounce_to_top {
+        text: "Bounce To Top"
+        class: fx bounce-to-top
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_radial_out {
+        text: "Radial Out"
+        class: fx radial-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_radial_in {
+        text: "Radial In"
+        class: fx radial-in
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_rectangle_in {
+        text: "Rectangle In"
+        class: fx rectangle-in
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box154 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_rectangle_out {
+        text: "Rectangle Out"
+        class: fx rectangle-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shutter_in_horizontal {
+        text: "Shutter In Horiz."
+        class: fx shutter-in-horizontal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shutter_out_horizontal {
+        text: "Shutter Out Horiz."
+        class: fx shutter-out-horizontal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shutter_in_vertical {
+        text: "Shutter In Vert."
+        class: fx shutter-in-vertical
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shutter_out_vertical {
+        text: "Shutter Out Vert."
+        class: fx shutter-out-vertical
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_border_fade {
+        text: "Border Fade"
+        class: fx border-fade
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_hollow {
+        text: "Hollow"
+        class: fx hollow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box155 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_trim {
+        text: "Trim"
+        class: fx trim
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_ripple_out {
+        text: "Ripple Out"
+        class: fx ripple-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_ripple_in {
+        text: "Ripple In"
+        class: fx ripple-in
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_outline_out {
+        text: "Outline Out"
+        class: fx outline-out
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_outline_in {
+        text: "Outline In"
+        class: fx outline-in
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_round_corners {
+        text: "Round Corners"
+        class: fx round-corners
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_underline_from_left {
+        text: "Underline Left"
+        class: fx underline-from-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box156 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_underline_from_center {
+        text: "Underline Center"
+        class: fx underline-from-center
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_underline_from_right {
+        text: "Underline Right"
+        class: fx underline-from-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_reveal {
+        text: "Reveal"
+        class: fx reveal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_underline_reveal {
+        text: "Underline Reveal"
+        class: fx underline-reveal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_overline_reveal {
+        text: "Overline Reveal"
+        class: fx overline-reveal
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_overline_from_left {
+        text: "Overline Left"
+        class: fx overline-from-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_overline_from_center {
+        text: "Overline Center"
+        class: fx overline-from-center
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box157 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_overline_from_right {
+        text: "Overline Right"
+        class: fx overline-from-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shadow {
+        text: "Shadow"
+        class: fx shadow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_grow_shadow {
+        text: "Grow Shadow"
+        class: fx grow-shadow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_float_shadow {
+        text: "Float Shadow"
+        class: fx float-shadow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_glow {
+        text: "Glow"
+        class: fx glow
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_shadow_radial {
+        text: "Shadow Radial"
+        class: fx shadow-radial
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_box_shadow_outset {
+        text: "Box Shadow Outset"
+        class: fx box-shadow-outset
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box158 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_box_shadow_inset {
+        text: "Box Shadow Inset"
+        class: fx box-shadow-inset
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_top {
+        text: "Bubble Top"
+        class: fx bubble-top
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_right {
+        text: "Bubble Right"
+        class: fx bubble-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_bottom {
+        text: "Bubble Bottom"
+        class: fx bubble-bottom
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_left {
+        text: "Bubble Left"
+        class: fx bubble-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_float_top {
+        text: "Bubble Float Top"
+        class: fx bubble-float-top
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_float_right {
+        text: "Bubble Float Right"
+        class: fx bubble-float-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+    }
+    stack horizontal box159 {
+      width: fill
+      height: fill
+      spacing: 10
+      padding: 0
+      control button fx_bubble_float_bottom {
+        text: "Bubble Fl. Bottom"
+        class: fx bubble-float-bottom
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_bubble_float_left {
+        text: "Bubble Float Left"
+        class: fx bubble-float-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_curl_top_left {
+        text: "Curl Top Left"
+        class: fx curl-top-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_curl_top_right {
+        text: "Curl Top Right"
+        class: fx curl-top-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_curl_bottom_right {
+        text: "Curl Bottom Right"
+        class: fx curl-bottom-right
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control button fx_curl_bottom_left {
+        text: "Curl Bottom Left"
+        class: fx curl-bottom-left
+        on.click: EffectAct
+        width: fill
+        height: fill
+      }
+      control text t38 {
+        text: ""
+        width: fill
+        height: fill
+      }
+    }
+  }
+}
+panel p_motion {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box163 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box164 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t160 {
+        text: "Motion"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t161 {
+        text: "Manual: docs/SKINS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t162 {
+      text: "Animations of the skin, and rings the script keeps up to date."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box165 {
+      width: fill
+      height: 150
+      spacing: 14
+      padding: 0
+      stack vertical box166 {
+        width: 50%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t42 {
+          text: "Loading"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box167 {
+          width: fill
+          height: 40
+          spacing: 8
+          padding: 0
+          align: center
+          stack vertical dot1 {
+            width: 16
+            height: 16
+            spacing: 10
+            padding: 0
+            class: dot1
+          }
+          stack vertical dot2 {
+            width: 16
+            height: 16
+            spacing: 10
+            padding: 0
+            class: dot2
+          }
+          stack vertical dot3 {
+            width: 16
+            height: 16
+            spacing: 10
+            padding: 0
+            class: dot3
+          }
+          control text t39 {
+            text: ""
+            width: 20
+            height: 36
+          }
+          stack vertical spin {
+            width: 36
+            height: 36
+            spacing: 10
+            padding: 0
+            class: spin
+          }
+          control text t40 {
+            text: ""
+            width: 20
+            height: 36
+          }
+          stack vertical bar {
+            width: fill
+            height: 8
+            spacing: 10
+            padding: 0
+            class: bar
+          }
+        }
+        control text t41 {
+          text: ""
+          width: fill
+          height: 6
+        }
+        control button m_load {
+          text: "Start"
+          class: btn
+          on.click: MotionAct
+          width: 120
+          height: 34
+        }
+      }
+      stack vertical box168 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t47 {
+          text: "One after another"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box169 {
+          width: fill
+          height: 56
+          spacing: 10
+          padding: 0
+          stack vertical tile1 {
+            width: fill
+            height: 56
+            spacing: 10
+            padding: 16 10
+            class: tile in1
+            control text t43 {
+              text: "First"
+              class: on-tile
+              width: fill
+              height: 22
+            }
+          }
+          stack vertical tile2 {
+            width: fill
+            height: 56
+            spacing: 10
+            padding: 16 10
+            class: tile in2
+            control text t44 {
+              text: "Second"
+              class: on-tile
+              width: fill
+              height: 22
+            }
+          }
+          stack vertical tile3 {
+            width: fill
+            height: 56
+            spacing: 10
+            padding: 16 10
+            class: tile in3
+            control text t45 {
+              text: "Third"
+              class: on-tile
+              width: fill
+              height: 22
+            }
+          }
+          stack vertical tile4 {
+            width: fill
+            height: 56
+            spacing: 10
+            padding: 16 10
+            class: tile in4
+            control text t46 {
+              text: "Fourth"
+              class: on-tile
+              width: fill
+              height: 22
+            }
+          }
+        }
+        control button m_again {
+          text: "Play it again"
+          class: btn
+          on.click: MotionAct
+          width: 140
+          height: 34
+        }
+      }
+    }
+    stack horizontal box170 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box171 {
+        width: 50%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t48 {
+          text: "Countdown"
+          class: section
+          width: fill
+          height: 20
+        }
+        control progressring ring {
+          subtitle: "FOCUS 25 S"
+          min: 0
+          max: 25
+          value: 0
+          countdown: true
+          thickness: 12
+          text: "00:25"
+          width: fill
+          height: fill
+        }
+        stack horizontal box172 {
+          width: fill
+          height: 34
+          spacing: 10
+          padding: 0
+          control button m_run {
+            text: "Start"
+            class: btn
+            on.click: MotionAct
+            width: fill
+            height: 34
+          }
+          control button m_zero {
+            text: "Reset"
+            class: btn
+            on.click: MotionAct
+            width: fill
+            height: 34
+          }
+        }
+      }
+      stack vertical box173 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t49 {
+          text: "This computer"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box174 {
+          width: fill
+          height: fill
+          spacing: 10
+          padding: 0
+          control progressring r_cpu {
+            subtitle: "CPU"
+            thickness: 8
+            text: ""
+            width: fill
+            height: fill
+          }
+          control progressring r_ram {
+            subtitle: "MEMORY"
+            thickness: 8
+            text: ""
+            width: fill
+            height: fill
+          }
+          control progressring r_disk {
+            subtitle: "DISK C"
+            thickness: 8
+            text: ""
+            width: fill
+            height: fill
+          }
+        }
+      }
+    }
+  }
+}
+panel p_lists {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box178 {
+    width: fill
+    height: fill
+    spacing: 10
+    padding: 16 26
+    stack horizontal box179 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t175 {
+        text: "Lists"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t176 {
+        text: "Manual: docs/ARKUI.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t177 {
+      text: "Forty rows to scroll, click, double-click and edit from the script."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box180 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box181 {
+        width: 66%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t50 {
+          text: "ListView"
+          class: section
+          width: fill
+          height: 20
+        }
+        control listview lv {
+          text: "Name|Age|City"
+          on.change: RowPicked
+          on.doubleclick: RowOpened
+          on.colclick: ColumnClicked
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical box182 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t51 {
+          text: "ListBox"
+          class: section
+          width: fill
+          height: 20
+        }
+        control listbox lb {
+          text: "one|two|three"
+          on.change: ItemPicked
+          width: fill
+          height: fill
+        }
+        stack horizontal box183 {
+          width: fill
+          height: 32
+          spacing: 6
+          padding: 0
+          control button lb_add {
+            text: "Add"
+            class: btn
+            on.click: ListAct
+            width: fill
+            height: 32
+          }
+          control button lb_del {
+            text: "Delete"
+            class: btn
+            on.click: ListAct
+            width: fill
+            height: 32
+          }
+          control button lb_pick {
+            text: "Choose"
+            class: btn
+            on.click: ListAct
+            width: fill
+            height: 32
+          }
+        }
+      }
+    }
+    stack horizontal box184 {
+      width: fill
+      height: 34
+      spacing: 8
+      padding: 0
+      control button lv_add {
+        text: "Add"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_ins {
+        text: "Insert"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_mod {
+        text: "Modify"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_del {
+        text: "Delete row"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_get {
+        text: "Read"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_cols {
+        text: "Columns"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+    }
+    stack horizontal box185 {
+      width: fill
+      height: 34
+      spacing: 8
+      padding: 0
+      control button lv_go {
+        text: "Go to row 20"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_top {
+        text: "Go to the top"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_count {
+        text: "Count"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_clear {
+        text: "Clear"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+      control button lv_fill {
+        text: "Fill again"
+        class: btn
+        on.click: ListAct
+        width: fill
+        height: 34
+      }
+    }
+  }
+}
+panel p_colors {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box189 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box190 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t186 {
+        text: "List colors"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t187 {
+        text: "Manual: docs/LISTVIEW_COLORS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t188 {
+      text: "Three layers: cell over row over column. The skin fills in the rest."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box191 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box192 {
+        width: 62%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t52 {
+          text: "Stock"
+          class: section
+          width: fill
+          height: 20
+        }
+        control listview cv {
+          text: "Product|Stock|Status"
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical box193 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t53 {
+          text: "Paint"
+          class: section
+          width: fill
+          height: 20
+        }
+        stack horizontal box194 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_low {
+            text: "Stock below 20"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_err {
+            text: "Status has 'error'"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box195 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_col {
+            text: "One column"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_row {
+            text: "One row"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box196 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_cell {
+            text: "One cell"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_many {
+            text: "Several cells"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box197 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_new {
+            text: "Add a painted row"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_prio {
+            text: "Who wins?"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box198 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_read {
+            text: "Read a color"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_theme {
+            text: "Theme colors"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box199 {
+          width: fill
+          height: 34
+          spacing: 8
+          padding: 0
+          control button cv_cells {
+            text: "Clear cells"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+          control button cv_all {
+            text: "Clear all"
+            class: btn
+            on.click: ColorAct
+            width: fill
+            height: 34
+          }
+        }
+      }
+    }
+  }
+}
+panel p_database {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box203 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box204 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t200 {
+        text: "Database"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t201 {
+        text: "Manual: docs/SQLITE.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t202 {
+      text: "A SQLite file with members: add, change, delete and search."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box205 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box206 {
+        width: 64%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t54 {
+          text: "Members"
+          class: section
+          width: fill
+          height: 20
+        }
+        control edit db_find {
+          placeholder: "Search by name or city"
+          clearable: true
+          class: loose
+          on.change: DbSearch
+          text: ""
+          width: fill
+          height: 34
+        }
+        control listview db_lv {
+          text: "Id|Name|City|Phone"
+          on.change: DbPicked
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical box207 {
+        width: fill
+        height: fill
+        spacing: 6
+        padding: 14 16
+        class: card
+        control text t59 {
+          text: "Record"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t55 {
+          text: "Name"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit db_name {
+          class: loose
+          text: ""
+          width: fill
+          height: 34
+        }
+        control text t56 {
+          text: "City"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit db_city {
+          class: loose
+          text: ""
+          width: fill
+          height: 34
+        }
+        control text t57 {
+          text: "Phone"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit db_phone {
+          class: loose
+          text: ""
+          width: fill
+          height: 34
+        }
+        control text t58 {
+          text: ""
+          width: fill
+          height: 4
+        }
+        stack horizontal box208 {
+          width: fill
+          height: 34
+          spacing: 6
+          padding: 0
+          control button db_new {
+            text: "New"
+            class: btn
+            on.click: DbAct
+            width: fill
+            height: 34
+          }
+          control button db_save {
+            text: "Save"
+            class: main-btn
+            on.click: DbAct
+            width: fill
+            height: 34
+          }
+          control button db_del {
+            text: "Delete"
+            class: btn
+            on.click: DbAct
+            width: fill
+            height: 34
+          }
+        }
+        stack horizontal box209 {
+          width: fill
+          height: 34
+          spacing: 6
+          padding: 0
+          control button db_100 {
+            text: "Add 100 in one go"
+            class: btn
+            on.click: DbAct
+            width: fill
+            height: 34
+          }
+          control button db_undo {
+            text: "Fail and undo"
+            class: btn
+            on.click: DbAct
+            width: fill
+            height: 34
+          }
+        }
+      }
+    }
+  }
+}
+panel p_panels {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box213 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box214 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t210 {
+        text: "Panels and menus"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t211 {
+        text: "Manual: docs/PANELS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t212 {
+      text: "Windows inside the window, pop-up menus, the title bar and the tray."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box215 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box216 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t61 {
+          text: "Panels"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t60 {
+          text: "They float over the page and take the skin."
+          wrap: true
+          class: dim
+          width: fill
+          height: 38
+        }
+        control button p_search {
+          text: "Search box"
+          class: btn
+          on.click: PanelAct
+          width: fill
+          height: 34
+        }
+        control button p_drag {
+          text: "One you can drag"
+          class: btn
+          on.click: PanelAct
+          width: fill
+          height: 34
+        }
+        control button p_made {
+          text: "Made by the script"
+          class: btn
+          on.click: PanelAct
+          width: fill
+          height: 34
+        }
+      }
+      stack vertical box217 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t63 {
+          text: "Menus"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t62 {
+          text: "Check marks, submenus, icons and disabled items."
+          wrap: true
+          class: dim
+          width: fill
+          height: 38
+        }
+        control button n_pop {
+          text: "Open a menu"
+          class: btn
+          on.click: MenuAct
+          width: fill
+          height: 34
+        }
+        control button n_bar {
+          text: "Menu bar on / off"
+          class: btn
+          on.click: MenuAct
+          width: fill
+          height: 34
+        }
+        control button n_item {
+          text: "Add an item to Help"
+          class: btn
+          on.click: MenuAct
+          width: fill
+          height: 34
+        }
+        control button n_share {
+          text: "Button in the title bar"
+          class: btn
+          on.click: MenuAct
+          width: fill
+          height: 34
+        }
+      }
+      stack vertical box218 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t65 {
+          text: "Tray"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t64 {
+          text: "The icon by the clock. Right-click it to see its menu."
+          wrap: true
+          class: dim
+          width: fill
+          height: 38
+        }
+        control button y_tip {
+          text: "Change its tooltip"
+          class: btn
+          on.click: TrayAct
+          width: fill
+          height: 34
+        }
+        control button y_off {
+          text: "Remove the icon"
+          class: btn
+          on.click: TrayAct
+          width: fill
+          height: 34
+        }
+        control button y_on {
+          text: "Put it back"
+          class: btn
+          on.click: TrayAct
+          width: fill
+          height: 34
+        }
+        control button y_hide {
+          text: "Hide to the tray"
+          class: btn
+          on.click: TrayAct
+          width: fill
+          height: 34
+        }
+      }
+    }
+  }
+}
+panel p_dialogs {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box222 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box223 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t219 {
+        text: "Dialogs"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t220 {
+        text: "Manual: docs/POPUPS.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t221 {
+      text: "They take the skin of the active window."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box224 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box225 {
+        width: 56%
+        height: fill
+        spacing: 6
+        padding: 14 16
+        class: card
+        control text t72 {
+          text: "MsgBox"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t66 {
+          text: "Title"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit d_title {
+          text: "Save the changes?"
+          class: loose
+          width: fill
+          height: 34
+        }
+        control text t67 {
+          text: "Text"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control edit d_text {
+          rows: 2
+          wrap: true
+          text: "Three members were changed."
+          class: loose
+          width: fill
+          height: fill
+        }
+        stack horizontal box226 {
+          width: fill
+          height: 56
+          spacing: 10
+          padding: 0
+          stack vertical box227 {
+            width: fill
+            height: fill
+            spacing: 4
+            padding: 0
+            control text t68 {
+              text: "Buttons"
+              class: dim
+              width: fill
+              height: 16
+            }
+            control dropdownlist d_btn {
+              text: "OK|OKCancel|YesNo|YesNoCancel|RetryCancel|AbortRetryIgnore"
+              width: fill
+              height: 34
+            }
+          }
+          stack vertical box228 {
+            width: fill
+            height: fill
+            spacing: 4
+            padding: 0
+            control text t69 {
+              text: "Icon"
+              class: dim
+              width: fill
+              height: 16
+            }
+            control dropdownlist d_icon {
+              text: "Icon?|Iconi|Icon!|Iconx|Icon+"
+              width: fill
+              height: 34
+            }
+          }
+        }
+        stack horizontal box229 {
+          width: fill
+          height: 56
+          spacing: 10
+          padding: 0
+          stack vertical box230 {
+            width: fill
+            height: fill
+            spacing: 4
+            padding: 0
+            control text t70 {
+              text: "Default button"
+              class: dim
+              width: fill
+              height: 16
+            }
+            control dropdownlist d_def {
+              text: "1|2|3"
+              width: fill
+              height: 34
+            }
+          }
+          stack vertical box231 {
+            width: fill
+            height: fill
+            spacing: 4
+            padding: 0
+            control text t71 {
+              text: "Closes after (seconds, 0 = never)"
+              class: dim
+              width: fill
+              height: 16
+            }
+            control edit d_time {
+              text: "0"
+              class: loose
+              width: fill
+              height: 34
+            }
+          }
+        }
+        stack horizontal box232 {
+          width: fill
+          height: 34
+          spacing: 10
+          padding: 0
+          control button d_show {
+            text: "Show it"
+            class: main-btn
+            on.click: DialogAct
+            width: fill
+            height: 34
+          }
+          control button d_three {
+            text: "Three in a row"
+            class: btn
+            on.click: DialogAct
+            width: fill
+            height: 34
+          }
+        }
+      }
+      stack vertical box233 {
+        width: fill
+        height: fill
+        spacing: 14
+        padding: 0
+        stack vertical box234 {
+          width: fill
+          height: 170
+          spacing: 8
+          padding: 14 16
+          class: card
+          control text t74 {
+            text: "InputBox"
+            class: section
+            width: fill
+            height: 20
+          }
+          control edit d_ask {
+            text: "What is your name?"
+            class: loose
+            width: fill
+            height: 34
+          }
+          stack horizontal box235 {
+            width: fill
+            height: 34
+            spacing: 10
+            padding: 0
+            control button d_in {
+              text: "Ask"
+              class: main-btn
+              on.click: DialogAct
+              width: fill
+              height: 34
+            }
+            control button d_in5 {
+              text: "Five seconds"
+              class: btn
+              on.click: DialogAct
+              width: fill
+              height: 34
+            }
+          }
+          stack horizontal box236 {
+            width: fill
+            height: 34
+            spacing: 10
+            padding: 0
+            control button d_pass {
+              text: "Password"
+              class: btn
+              on.click: DialogAct
+              width: fill
+              height: 34
+            }
+            control text t73 {
+              text: ""
+              width: fill
+              height: 34
+            }
+          }
+        }
+        stack vertical box237 {
+          width: fill
+          height: fill
+          spacing: 8
+          padding: 14 16
+          class: card
+          control text t75 {
+            text: "Notices"
+            class: section
+            width: fill
+            height: 20
+          }
+          control button d_tip {
+            text: "ToolTip"
+            class: btn
+            on.click: DialogAct
+            width: fill
+            height: 34
+          }
+          control button d_tray {
+            text: "TrayTip"
+            class: btn
+            on.click: DialogAct
+            width: fill
+            height: 34
+          }
+          control button d_splash {
+            text: "SplashScreen"
+            class: btn
+            on.click: DialogAct
+            width: fill
+            height: 34
+          }
+        }
+      }
+    }
+  }
+}
+panel p_keys {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box241 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box242 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t238 {
+        text: "Keys and mouse"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t239 {
+        text: ""
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t240 {
+      text: "These shortcuts only work while this page is in front (#HotIf)."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box243 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box244 {
+        width: 50%
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t79 {
+          text: "Keyboard"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t76 {
+          text: "Type btw or sig and a space."
+          class: dim
+          width: fill
+          height: 18
+        }
+        control edit k_edit {
+          rows: 3
+          wrap: true
+          class: loose
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal box245 {
+          width: fill
+          height: 34
+          spacing: 10
+          padding: 0
+          control button k_send {
+            text: "The script types"
+            class: btn
+            on.click: KeyAct
+            width: fill
+            height: 34
+          }
+          control button k_susp {
+            text: "Suspend shortcuts"
+            class: btn
+            on.click: KeyAct
+            width: fill
+            height: 34
+          }
+        }
+        control text t77 {
+          text: "F7 adds the time to the field. Ctrl+Alt+K shows a notice."
+          class: dim
+          width: fill
+          height: 18
+        }
+        control text t78 {
+          text: "Keys held down now"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control text k_down {
+          text: "-"
+          class: section
+          width: fill
+          height: 26
+        }
+      }
+      stack vertical box246 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t84 {
+          text: "Mouse"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t80 {
+          text: "Ctrl + wheel changes the number."
+          class: dim
+          width: fill
+          height: 18
+        }
+        control text t81 {
+          text: "Ctrl + middle click, or a side button, sets it to zero."
+          class: dim
+          width: fill
+          height: 18
+        }
+        control text k_num {
+          text: "0"
+          class: number
+          width: fill
+          height: 48
+        }
+        control text t82 {
+          text: "Win + drag measures an area."
+          class: dim
+          width: fill
+          height: 18
+        }
+        control text k_area {
+          text: "-"
+          class: section
+          width: fill
+          height: 26
+        }
+        control text t83 {
+          text: "Under the mouse"
+          class: dim
+          width: fill
+          height: 16
+        }
+        control text k_under {
+          text: "-"
+          wrap: true
+          width: fill
+          height: 40
+        }
+      }
+    }
+  }
+}
+panel p_script {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box250 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box251 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t247 {
+        text: "The language"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t248 {
+        text: ""
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t249 {
+      text: "Pick an example: this is its real code, and the result of running it."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box252 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box253 {
+        width: 220
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t85 {
+          text: "Examples"
+          class: section
+          width: fill
+          height: 20
+        }
+        control listbox x_list {
+          on.change: RunSample
+          width: fill
+          height: fill
+        }
+      }
+      stack vertical box254 {
+        width: fill
+        height: fill
+        spacing: 12
+        padding: 0
+        stack vertical box255 {
+          width: fill
+          height: 62%
+          spacing: 8
+          padding: 14 16
+          class: card
+          control text t86 {
+            text: "Code"
+            class: section
+            width: fill
+            height: 20
+          }
+          control edit x_code {
+            rows: 12
+            wrap: false
+            class: mono
+            text: ""
+            width: fill
+            height: fill
+          }
+        }
+        stack vertical box256 {
+          width: fill
+          height: fill
+          spacing: 8
+          padding: 14 16
+          class: card
+          control text t87 {
+            text: "Result"
+            class: section
+            width: fill
+            height: 20
+          }
+          control edit x_out {
+            rows: 5
+            wrap: true
+            class: mono
+            text: ""
+            width: fill
+            height: fill
+          }
+        }
+      }
+    }
+  }
+}
+panel p_windows {
+  width: 980
+  height: 578
+  position: top-left
+  offset-x: 200
+  offset-y: 0
+  radius: 0
+  class: page
+  stack vertical box260 {
+    width: fill
+    height: fill
+    spacing: 12
+    padding: 16 26
+    stack horizontal box261 {
+      width: fill
+      height: 30
+      spacing: 0
+      padding: 0
+      control text t257 {
+        text: "Windows and programs"
+        class: heading
+        width: fill
+        height: 30
+      }
+      control text t258 {
+        text: "Manual: docs/UIA.md"
+        class: doc
+        width: 240
+        height: 30
+      }
+    }
+    control text t259 {
+      text: "Native windows, the screen and the controls of other programs."
+      class: dim
+      width: fill
+      height: 18
+    }
+    stack horizontal box262 {
+      width: fill
+      height: fill
+      spacing: 14
+      padding: 0
+      stack vertical box263 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t89 {
+          text: "Native windows"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t88 {
+          text: "Gui() makes Windows controls, the same as AutoHotkey v2."
+          wrap: true
+          class: dim
+          width: fill
+          height: 56
+        }
+        control button w_native {
+          text: "Open one and resize it"
+          class: btn
+          on.click: WindowAct
+          width: fill
+          height: 34
+        }
+        control button w_two {
+          text: "Two from one function"
+          class: btn
+          on.click: WindowAct
+          width: fill
+          height: 34
+        }
+        control button w_uia {
+          text: "Fill it in with UIA"
+          class: btn
+          on.click: WindowAct
+          width: fill
+          height: 34
+        }
+        control button w_close {
+          text: "Close them"
+          class: btn
+          on.click: WindowAct
+          width: fill
+          height: 34
+        }
+      }
+      stack vertical box264 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t92 {
+          text: "The screen"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t90 {
+          text: "Cut a piece of the screen: it floats on top, and is copied."
+          wrap: true
+          class: dim
+          width: fill
+          height: 56
+        }
+        control toggle w_clip {
+          text: "Win + drag to cut"
+          on.change: ClipSwitch
+          width: fill
+          height: 28
+        }
+        control text t91 {
+          text: "Drag it to move it. Double-click closes it; right-click has more."
+          wrap: true
+          class: dim
+          width: fill
+          height: 56
+        }
+      }
+      stack vertical box265 {
+        width: fill
+        height: fill
+        spacing: 8
+        padding: 14 16
+        class: card
+        control text t94 {
+          text: "Other programs"
+          class: section
+          width: fill
+          height: 20
+        }
+        control text t93 {
+          text: "With this on, F8 frames the control under the mouse and copies the line that finds it."
+          wrap: true
+          class: dim
+          width: fill
+          height: 56
+        }
+        control toggle w_spy {
+          text: "F8 looks at a control"
+          width: fill
+          height: 28
+        }
+      }
+    }
+  }
+}
+panel search {
+  width: 360
+  height: 330
+  position: center
+  radius: 14
+  dismiss: true
+  class: modal
+  stack vertical box267 {
+    width: fill
+    height: fill
+    spacing: 10
+    padding: 18
+    control text t266 {
+      text: "Find a member"
+      class: section
+      width: fill
+      height: 22
+    }
+    control edit sr_edit {
+      placeholder: "Type part of the name"
+      class: loose
+      on.change: SearchTyped
+      text: ""
+      width: fill
+      height: 34
+    }
+    control listbox sr_list {
+      on.change: SearchPicked
+      width: fill
+      height: fill
+    }
+  }
+}
+panel mover {
+  width: 330
+  height: 300
+  position: center
+  radius: 14
+  drag-strip: 42
+  class: modal
+  stack vertical box269 {
+    width: fill
+    height: fill
+    spacing: 10
+    padding: 12 16
+    control text t268 {
+      text: "Drag me from here"
+      class: section
+      width: fill
+      height: 24
+    }
+    control monthcal mv_cal {
+      on.change: Changed
+      width: fill
+      height: fill
+    }
+    control button mv_close {
+      text: "Close"
+      class: btn
+      on.click: PanelAct
+      width: fill
+      height: 34
+    }
+  }
+}

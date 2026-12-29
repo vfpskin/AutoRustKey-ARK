@@ -1,0 +1,353 @@
+; ===========================================================================
+; 1_showcase.ark - Everything ARK adds to windows, in a single one
+; ===========================================================================
+; Seven pages, three themes and every control. Each thing in its own file:
+;   1_showcase.arkui      what is in the window and where it goes
+;   showcase-*.arkskin     colors, effects and motion
+;   1_showcase.ark        this one: only what happens when you use it
+; ===========================================================================
+
+#ArkUI "1_showcase.arkui"
+
+global THEMES := ["Light", "Night", "Aurora"]
+; Page 3 (Data) is the window itself, so it has no panel.
+global PAGES := ["p_home", "p_form", "", "p_agenda", "p_report", "p_effects", "p_notices"]
+global TITLES := ["Home", "Form", "Data", "Agenda", "Report", "Effects", "Notices"]
+global INVOICES := [
+    ["Adams Hardware", "A-0001-1201", "Paid", "$ 184,500"],
+    ["Bright Market", "A-0001-1202", "Pending", "$ 92,300"],
+    ["Corner House", "B-0002-0418", "Paid", "$ 41,750"],
+    ["Delta Supply", "A-0001-1203", "Paid", "$ 612,000"],
+    ["Eastside Mill", "B-0002-0419", "Pending", "$ 78,900"],
+    ["Foster Tools", "A-0001-1204", "Paid", "$ 230,100"],
+    ["Granite Print", "B-0002-0420", "Pending", "$ 55,200"],
+    ["Harbor Hotel", "A-0001-1205", "Paid", "$ 318,400"]
+]
+global stepNo := 0
+global roomW := 980    ; what the pages have: the window without the sidebar and the status bar
+global roomH := 642
+
+ArkUI.LoadSkin(A_ScriptDir . "\showcase-light.arkskin")
+
+ArkUI["nav"].Value := 1
+ArkUI["sbar"].SetParts("Home", "Theme: Light")
+GoToPage(1)
+ArkUI["prov"].Choose(3)
+ArkUI["city"].Choose(1)
+ArkUI["rcolor"].Choose(1)
+ArkUI["tog1"].Value := 1
+ArkUI["chk1"].Value := 1
+ArkUI["rad1"].Value := 1
+SetUpData()
+SetUpAgenda()
+BuildReport()
+
+F9:: SaveForm()
+
+; --- Pages and themes -----------------------------------------------------
+
+Navigate(ctrl, *) {
+    GoToPage(ctrl.Value)
+}
+
+TakeTour(*) {
+    ArkUI["nav"].Value := 2
+    GoToPage(2)
+}
+
+OnSize(g, minMax, w, h) {
+    if (minMax = -1) {
+        return
+    }
+    global roomW := w - 200
+    global roomH := h - 28
+    FitPage()
+}
+
+; The page takes all the room, and the columns of the list share the width.
+FitPage() {
+    id := PAGES[Max(1, ArkUI["nav"].Value)]
+    if (id != "") {
+        ArkUI.Panels[id].Move(200, 0, roomW, roomH)
+    }
+    ArkUI["data_lv"].GetPos(, , &w)
+    for i, col in [52, 190, 130, 120, 120] {
+        ArkUI["data_lv"].ModifyCol(i, Round(col * Max(1, (w - 28) / 612)))
+    }
+}
+
+GoToPage(n) {
+    for i, id in PAGES {
+        if (id != "" and i != n) {
+            ArkUI.Panels[id].Hide()
+        }
+    }
+    HideToast()
+    FitPage()
+    if (PAGES[n] != "") {
+        ArkUI.Panels[PAGES[n]].Show()
+    }
+    ; With the window maximized, Data would peek out from behind the panels.
+    for id in ["data_t", "data_s", "data_tab", "data_search", "data_lv", "data_div", "data_tv"] {
+        ArkUI[id].Visible := (n = 3)
+    }
+    ArkUI["sbar"].SetText(TITLES[n], 1)
+    if (n = 1) {
+        CountUp()
+    }
+}
+
+ChangeTheme(ctrl, *) {
+    theme := THEMES[Integer(SubStr(ctrl.Name, 6))]
+    ArkUI.LoadSkin(A_ScriptDir . "\showcase-" . StrLower(theme) . ".arkskin")
+    ArkUI["sbar"].SetText("Theme: " . theme, 2)
+}
+
+; --- Home -----------------------------------------------------------------
+
+; The numbers and the meters rise from zero every time the page opens.
+CountUp() {
+    global stepNo := 0
+    SetTimer(CountStep, 20)
+}
+
+CountStep() {
+    global stepNo
+    stepNo += 1
+    t := 1 - (1 - stepNo / 40) ** 3
+    for i, total in [24, 83, 3, 7] {
+        ArkUI["kpi" . i . "_n"].Text := Round(total * t)
+    }
+    SetMeters(Round(72 * t))
+    ArkUI["level"].Value := Round(72 * t)
+    if (stepNo >= 40) {
+        SetTimer(CountStep, 0)
+    }
+}
+
+MoveLevel(ctrl, *) {
+    SetTimer(CountStep, 0)
+    SetMeters(ctrl.Value)
+}
+
+SetMeters(v) {
+    ArkUI["ring"].Value := v
+    ArkUI["bar1"].Value := v
+    ArkUI["bar2"].Value := Round(v * 0.8)
+    ArkUI["bar3"].Value := Round(v * 0.55)
+}
+
+; --- Form -----------------------------------------------------------------
+
+; The skin holds both classes of each part; here we only switch between them.
+FieldFocus(ctrl, *) {
+    ArkUI[ctrl.Name . "_b"].Class := "box-focus"
+    ArkUI[ctrl.Name . "_l"].Class := "label-focus"
+}
+
+FieldBlur(ctrl, *) {
+    ArkUI[ctrl.Name . "_b"].Class := "box"
+    ArkUI[ctrl.Name . "_l"].Class := "label"
+}
+
+SaveForm(*) {
+    if (ArkUI["nav"].Value != 2) {
+        return
+    }
+    if !InStr(ArkUI["email"].Value, "@") {
+        ; Taken off and put back so that it shakes on every attempt.
+        ArkUI["email_b"].Class := "box"
+        Sleep(40)
+        ArkUI["email_b"].Class := "box-error"
+        ArkUI["sbar"].SetText("A valid email is missing", 1)
+        return
+    }
+    ArkUI["sbar"].SetText("Form", 1)
+    Notify("Saved", "The sample data is complete.")
+}
+
+; --- Data -----------------------------------------------------------------
+
+SetUpData() {
+    lv := ArkUI["data_lv"]
+    lv.ModifyCol(1, "52 Chip")
+    lv.ModifyCol(2, "190 Strong")
+    lv.ModifyCol(3, "130 Muted")
+    lv.ModifyCol(4, "120 Chip")
+    lv.ModifyCol(5, "120 Right")
+    FilterData()
+    tv := ArkUI["data_tv"]
+    north := tv.Add("North region", 0, "Expand")
+    tv.Add("Albany", north)
+    tv.Add("Buffalo", north)
+    south := tv.Add("South region", 0, "Expand")
+    tv.Add("Austin", south)
+    tv.Add("Dallas", south)
+}
+
+FilterData(*) {
+    status := ["", "Paid", "Pending"][Max(1, ArkUI["data_tab"].Value)]
+    search := Trim(ArkUI["data_search"].Value)
+    lv := ArkUI["data_lv"]
+    lv.Delete()
+    for inv in INVOICES {
+        if ((status = "" or inv[3] = status) and (search = "" or InStr(inv[1], search))) {
+            lv.Add("", SubStr(inv[1], 1, 1), inv[1], inv[2], inv[3], inv[4])
+        }
+    }
+}
+
+ShowRow(ctrl, *) {
+    row := ctrl.GetNext()
+    if (row) {
+        ArkUI["sbar"].SetText(ctrl.GetText(row, 2) . "  " . ctrl.GetText(row, 5), 1)
+    }
+}
+
+; --- Agenda ---------------------------------------------------------------
+
+; Controls can also be added to a panel from the script.
+SetUpAgenda() {
+    p := ArkUI.Panels["p_agenda"]
+    p.Add("GroupBox", "x46 y412 w360 h92", "Appointment length")
+    p.Add("Edit", "x66 y446 w90 h36 Number vMinutes", "30")
+    p.Add("UpDown", "Range5-240", 30)
+    p.Add("Text", "x196 y452 w200 h24", "minutes")
+}
+
+PickDay(ctrl, *) {
+    ArkUI["appt_t"].Text := "Appointments for " . FormatTime(ctrl.Value, "yyyy-MM-dd")
+}
+
+AddAppointment(*) {
+    text := Trim(ArkUI["appt"].Value)
+    if (text = "") {
+        ArkUI["appt"].Focus()
+        return
+    }
+    ArkUI["appts"].Add([FormatTime(ArkUI["appt_time"].Value, "HH:mm") . "  " . text])
+    ArkUI["appt"].Value := ""
+    Notify("Appointment added", text)
+}
+
+; --- Report ---------------------------------------------------------------
+
+ReportHtml() {
+    color := Map("Blue", "#2F6FED", "Green", "#12805C", "Violet", "#6C3BD1")[ArkUI["rcolor"].Text]
+    rows := ""
+    for inv in INVOICES {
+        rows .= "<tr><td>" . inv[1] . "</td><td>" . inv[2] . "</td><td class='n'>" . inv[4] . "</td></tr>"
+    }
+    return "<html><head><style>body{font-family:Arial;color:#1B2233} h1{color:" . color . ";font-size:24px}"
+        . " table{width:100%;border-collapse:collapse} th{background:" . color . ";color:#FFFFFF;text-align:left;padding:7px}"
+        . " td{padding:7px;border-bottom:1px solid #DFE4EE} .n{text-align:right}</style></head><body>"
+        . "<h1>" . EscapeHtml(ArkUI["rtitle"].Value) . "</h1><p>" . EscapeHtml(ArkUI["rnote"].Value) . "</p>"
+        . "<table><thead><tr><th>Customer</th><th>Invoice</th><th class='n'>Total</th></tr></thead>" . rows . "</table></body></html>"
+}
+
+EscapeHtml(s) {
+    s := StrReplace(s, "&", "&amp;")
+    s := StrReplace(s, "<", "&lt;")
+    return StrReplace(StrReplace(s, ">", "&gt;"), "`n", "<br>")
+}
+
+BuildReport(*) {
+    ArkUI["preview"].Text := ReportHtml()
+}
+
+SavePdf(*) {
+    path := FileSelect("S16", A_MyDocuments . "\report.pdf", "Save report", "PDF (*.pdf)")
+    if (path = "") {
+        return
+    }
+    if !RegExMatch(path, "i)\.pdf$") {
+        path .= ".pdf"
+    }
+    try {
+        HtmlToPdf(ReportHtml(), path)
+        Notify("PDF saved", path)
+    } catch as err {
+        MsgBox("The PDF could not be saved.`n" . err.Message, "Report", "Iconx")
+    }
+}
+
+PrintReport(*) {
+    try {
+        HtmlPrint(ReportHtml())
+    } catch as err {
+        MsgBox("The report could not be printed.`n" . err.Message, "Report", "Iconx")
+    }
+}
+
+; --- Notices --------------------------------------------------------------
+
+; A toast that slides in from the right and leaves on its own.
+Notify(title, text) {
+    ArkUI.Panels["toast"].Hide()
+    ArkUI["toast_t"].Text := title
+    ArkUI["toast_s"].Text := text
+    ArkUI.Panels["toast"].Show()
+    ArkUI.Panels["toast"].Move(200 + roomW - 354, 14)    ; Show takes it back to its place in the .arkui
+    SetTimer(HideToast, -2600)
+}
+
+HideToast() {
+    ArkUI.Panels["toast"].Hide()
+}
+
+ShowToast(*) {
+    Notify("Done", "This notice closes by itself.")
+}
+
+OpenPanel(*) {
+    ArkUI["mod_e"].Value := ""
+    ArkUI.Panels["modal"].Show()
+    ArkUI["mod_e"].Focus()
+}
+
+ClosePanel(ctrl, *) {
+    name := Trim(ArkUI["mod_e"].Value)
+    ArkUI.Panels["modal"].Hide()
+    if (ctrl.Name != "mod_no" and name != "") {
+        Notify("New customer", name)
+    }
+}
+
+AskQuestion(*) {
+    r := MsgBox("Save the changes before leaving?", "Showcase", "YesNoCancel Icon?")
+    ArkUI["ntc_r"].Text := "Answer: " . r
+}
+
+ShowSplash(*) {
+    SplashScreen("Getting everything ready...", "AutoRustKey", 1800, A_ScriptDir . "\ark_logo.png")
+}
+
+ShowTip(*) {
+    ToolTip("A short hint, in the theme colors.")
+    SetTimer(HideTip, -2200)
+}
+
+HideTip() {
+    ToolTip()
+}
+
+OpenMenu(*) {
+    sub := Menu()
+    sub.Add("PDF", PickMenu)
+    sub.Add("Spreadsheet", PickMenu)
+    m := Menu()
+    m.Add("Refresh", PickMenu)
+    m.Add("Export", sub)
+    m.Add()
+    m.Add("Show totals", PickMenu)
+    m.Check("Show totals")
+    m.Show()
+}
+
+PickMenu(item, *) {
+    ArkUI["ntc_r"].Text := "Menu: " . item
+}
+
+OnClose(gui, event) {
+    ExitApp()
+}

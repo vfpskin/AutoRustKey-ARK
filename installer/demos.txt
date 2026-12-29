@@ -1,0 +1,9 @@
+# Archivos de examples\demos que lleva el instalador (uno por linea, con comodines).
+# Lo leen build_installer.ps1 y verify_payload.ps1.
+1_showcase.*
+showcase-*
+2_desktop.*
+3_manual*
+AutoRustKey.ico
+ark_icon.png
+ark_logo.png

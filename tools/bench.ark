@@ -1,0 +1,61 @@
+; bench.ark - referencia de rendimiento del interprete
+; Correr con el mismo ark.exe antes y despues de un cambio del interprete y
+; comparar los milisegundos. Usar el build release: el debug es ~10x mas lento.
+;   .\target\release\ark.exe tools\bench.ark
+
+Sumar(a, b) {
+    return a + b
+}
+
+Medir(nombre, veces, fn) {
+    t := A_TickCount
+    fn(veces)
+    return nombre . ": " . (A_TickCount - t) . " ms`n"
+}
+
+Bucle(n) {
+    total := 0
+    Loop n
+        total := total + A_Index * 2
+    return total
+}
+
+Llamadas(n) {
+    total := 0
+    Loop n
+        total := Sumar(total, 1)
+    return total
+}
+
+Cadenas(n) {
+    s := ""
+    Loop n
+        s := s . "x"
+    return StrLen(s)
+}
+
+Lambdas(n) {
+    paso := 3
+    f := (x) => x + paso
+    total := 0
+    Loop n
+        total := f(total)
+    return total
+}
+
+Arrays(n) {
+    a := []
+    Loop n
+        a.Push(A_Index)
+    total := 0
+    for v in a
+        total := total + v
+    return total
+}
+
+r := Medir("bucle 200k", 200000, Bucle)
+r .= Medir("llamadas 100k", 100000, Llamadas)
+r .= Medir("cadenas 50k", 50000, Cadenas)
+r .= Medir("lambdas 100k", 100000, Lambdas)
+r .= Medir("arrays 100k", 100000, Arrays)
+MsgBox(r, "ARK bench")

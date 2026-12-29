@@ -1,0 +1,24 @@
+[package]
+name = "ark-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Declarative .arkui documents and the standalone visual designer."
+autobins = false
+
+[dependencies]
+ark-gui = { path = "../ark-gui" }
+ark-win = { path = "../ark-win" }
+
+[[bin]]
+name = "arkui-designer"
+path = "src/bin/designer.rs"
+
+[[bin]]
+name = "arkskin-designer"
+path = "src/bin/skin_designer.rs"
+
+[[bin]]
+name = "arkmsgbox-designer"
+path = "src/bin/msgbox_designer.rs"
+

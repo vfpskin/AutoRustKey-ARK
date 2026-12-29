@@ -1,0 +1,116 @@
+/* Desktop (demo 2). Glass is `backdrop-filter`; the dock grows with `magnify`. */
+
+window { background: #33557F; color: #18212F; font-family: Segoe UI; font-size: 15; }
+
+/* === Wallpaper =========================================================== */
+.ghost { background: transparent;  border-width: 0;  shadow: none;  pointer-events: none; }
+.wall { background: transparent;  padding: 0;  border-width: 0;  radius: 0;  shadow: none;  pointer-events: none; }
+.fade { background: transparent;  border-width: 0;  shadow: none;  pointer-events: none; }
+.next { background: transparent;  padding: 0;  border-width: 0;  opacity: 0;  pointer-events: none; }
+.next-on { background: transparent;  padding: 0;  border-width: 0;  opacity: 1;  transition: opacity 900ms ease;  pointer-events: none; }
+
+/* === Top bar ============================================================= */
+.bar { background: #61121A2A;  border-width: 0;  radius: 0;  shadow: none;  backdrop-filter: blur(18px) saturate(1.5); }
+.menu { focus-ring: tab;  background: transparent;  color: #FFFFFF;  border-width: 0;  radius: 6;  shadow: none;  font-size: 14;  padding: 4; }
+.menu:hover { background: #33FFFFFF; }
+.active_app { color: #FFFFFF;  font-size: 14;  font-weight: bold; }
+.stamp { color: #FFFFFF;  font-size: 14;  font-family: Segoe UI Semibold; }
+
+/* === Widgets ============================================================= */
+.card { background: #E6FFFFFF;  border-width: 0;  radius: 22;  shadow: none;  backdrop-filter: blur(20px); }
+.glass { background: #80161E30;  border-color: #29FFFFFF;  border-width: 1;  radius: 22;  shadow: none;  backdrop-filter: blur(22px) saturate(1.4); }
+.bare { background: transparent;  border-width: 0;  shadow: none; }
+.month { color: #E8483F;  font-size: 17;  font-weight: bold; }
+.heading { color: #18212F;  font-size: 16;  font-weight: bold; }
+.plain { focus-ring: tab;  background: transparent;  color: #18212F;  border-width: 0;  radius: 8;  shadow: none;  font-family: Segoe UI Semibold;  font-size: 13;  padding: 2; }
+.plain:hover { background: #1A18212F; }
+.arrow { font-size: 19; }
+.pill { focus-ring: tab;  background: #E1E6ED;  color: #18212F;  border-width: 0;  radius: 13;  shadow: none;  font-family: Segoe UI Semibold;  font-size: 13;  padding: 2;  transition: background-color 160ms; }
+.pill-on { focus-ring: tab;  background: #1F6FE5;  color: #FFFFFF;  border-width: 0;  radius: 13;  shadow: none;  font-family: Segoe UI Semibold;  font-size: 13;  padding: 2;  transition: background-color 160ms; }
+.shot { focus-ring: tab;  background: transparent;  border: 2px solid #00000000;  radius: 11;  shadow: none;  padding: 3; }
+.shot:hover { border-color: #8CB4F2; }
+.shot-on { focus-ring: tab;  background: transparent;  border: 2px solid #1F6FE5;  radius: 11;  shadow: none;  padding: 3; }
+
+/* === Music =============================================================== */
+.song_name { color: #FFFFFF;  font-family: Segoe UI Semibold;  font-size: 15; }
+.song_state { color: #D5DBEA;  font-size: 13; }
+.track { background: #47FFFFFF;  accent-color: #FFFFFF;  border-width: 0;  radius: 4; }
+.media { focus-ring: tab;  background: transparent;  border-width: 0;  radius: 10;  shadow: none;  padding: 4; }
+.media:hover { background: #2EFFFFFF; }
+.song { focus-ring: tab;  background: transparent;  color: #FFFFFF;  border-width: 0;  radius: 10;  shadow: none;  font-size: 15;  padding: 12; }
+.song:hover { background: #1AFFFFFF; }
+.song-on { focus-ring: tab;  background: #33FFFFFF;  color: #FFFFFF;  border-width: 0;  radius: 10;  shadow: none;  font-size: 15;  padding: 12; }
+.slider { track-color: #B8C2D0;  accent-color: #1F6FE5;  border-color: #B8C2D0;  background: transparent; }
+
+/* === Windows ============================================================= */
+@keyframes pop { from { opacity: 0;  transform: translateY(24px) scale(0.9); } to { opacity: 1;  transform: none; } }
+.win { background: #FBFCFD;  border-color: #59101828;  border-width: 1;  radius: 14;  shadow: 34;  shadow-color: #6B080E1E;  shadow-offset: 14;  animation: pop 220ms ease-out; }
+.win_notes { background: #FFF6CF; }
+.win_calc { background: #222934; }
+.win_music { background: #232B45; }
+.titlebar { background: #ECEFF3;  border-width: 0;  radius: 13 13 0 0;  shadow: none; }
+.titlebar::after { content: "";  left: 0;  right: 0;  bottom: 0;  height: 1px;  background: #D5DAE1; }
+.win_title { color: #18212F;  font-family: Segoe UI Semibold;  font-size: 15; }
+.lamp { focus-ring: tab;  background: transparent;  color: #00000000;  border-width: 0;  shadow: none;  font-size: 11;  font-weight: bold;  padding: 0; }
+.lamp::before { content: "";  left: 6px;  top: 11px;  width: 13px;  height: 13px;  border-radius: 7;  background: #C3C9D1; }
+.red::before { background: #F0564C; }
+.yellow::before { background: #F5B72E; }
+.green::before { background: #3DBB55; }
+.lamp:hover { color: #99000000; }
+.label { color: #18212F;  font-size: 15; }
+.note { color: #5B6677;  font-size: 13; }
+.list { background: #FFFFFF;  color: #18212F;  border-color: #E0E4EA;  border-width: 1;  radius: 10;  shadow: none;  font-size: 14;  header-background: #F3F5F8;  header-color: #5B6677;  accent-color: #1F6FE5; }
+.paper { background: #FBFCFD;  color: #18212F;  border-width: 0;  shadow: none;  font-size: 15; }
+.place { focus-ring: tab;  background: transparent;  color: #18212F;  border-width: 0;  radius: 8;  shadow: none;  font-size: 14;  padding: 8; }
+.place:hover { background: #E6EEFB; }
+.tile { focus-ring: tab;  background: transparent;  color: #18212F;  border-width: 0;  radius: 12;  shadow: none;  font-family: Segoe UI Semibold;  font-size: 14; }
+.tile:hover { background: #E6EEFB; }
+.primary { focus-ring: tab;  background: #1F6FE5;  color: #FFFFFF;  border-width: 0;  radius: 21;  shadow: none;  font-family: Segoe UI Semibold;  font-size: 14;  transition: background-color 140ms; }
+.primary:hover { background: #3D86F0; }
+.field { background: #FFFFFF;  color: #18212F;  border-color: #AEB7C4;  border-width: 1;  radius: 21;  shadow: none;  font-size: 15;  focus-ring: #331F6FE5; }
+.notes { background: #FFF6CF;  color: #2F2708;  border-width: 0;  radius: 14;  shadow: none;  font-size: 17;  padding: 16;  focus-ring: #00000000; }
+.switch { background: #C6CDD8;  accent-color: #1F6FE5;  border-width: 0; }
+
+/* === Calculator ========================================================== */
+.calc_out { color: #FFFFFF;  font-size: 40; }
+.key { focus-ring: tab;  background: #414B5B;  color: #FFFFFF;  border-width: 0;  radius: 13;  shadow: none;  font-size: 20;  transition: background-color 120ms; }
+.key:hover { background: #55617A; }
+.op { background: #E8663F; }
+.op:hover { background: #F57C56; }
+
+/* === Dock ================================================================ */
+.dock { background: #4DFFFFFF;  border-color: #6BFFFFFF;  border-width: 1;  radius: 24;  shadow: 24;  shadow-color: #57080E1E;  shadow-offset: 9;  backdrop-filter: blur(24px) saturate(1.6);  magnify: 1.42; }
+.dock-still { background: #4DFFFFFF;  border-color: #6BFFFFFF;  border-width: 1;  radius: 24;  shadow: 24;  shadow-color: #57080E1E;  shadow-offset: 9;  backdrop-filter: blur(24px) saturate(1.6); }
+@keyframes jump { 30% { transform: translateY(-22px); } 60% { transform: none; } 78% { transform: translateY(-8px); } 100% { transform: none; } }
+.app { focus-ring: tab;  background: transparent;  border-width: 0;  shadow: none;  padding: 0; }
+.app:pressed { opacity: 0.82; }
+.app-jump { focus-ring: tab;  background: transparent;  border-width: 0;  shadow: none;  padding: 0;  animation: jump 600ms ease; }
+.dot { background: transparent;  border-width: 0;  radius: 3; }
+.dot-on { background: #FFFFFF;  border-width: 0;  radius: 3; }
+
+/* Shared names: any control of the desktop can use them. */
+dropdownlist, combobox { background: #FFFFFF;  color: #18212F;  border-color: #AEB7C4;  border-width: 1;  radius: 8; }
+.secondary { background: #5A6B8C; color: #FFFFFF; border-color: #4C5B77; accent-color: #5A6B8C; }
+.secondary:hover { background: #6A7C9F; }
+.secondary:pressed { background: #4A5873; }
+.success { background: #15A35E; color: #212529; border-color: #128B50; accent-color: #15A35E; }
+.success:hover { background: #19C370; }
+.success:pressed { background: #107F49; }
+.danger { background: #E21D48; color: #FFFFFF; border-color: #C0193D; accent-color: #E21D48; }
+.danger:hover { background: #E63D62; }
+.danger:pressed { background: #BE183C; }
+.warning { background: #EFC51A; color: #212529; border-color: #CBA716; accent-color: #EFC51A; }
+.warning:hover { background: #F1CD3B; }
+.warning:pressed { background: #D2AB0F; }
+.info { background: #1AA7CB; color: #212529; border-color: #168EAD; accent-color: #1AA7CB; }
+.info:hover { background: #26BDE3; }
+.info:pressed { background: #1589A7; }
+.light { background: #EEF1F6; color: #212529; border-color: #CACDD1; accent-color: #EEF1F6; }
+.light:hover { background: #DAE1EB; }
+.light:pressed { background: #D3DBE8; }
+.dark { background: #1B212D; color: #FFFFFF; border-color: #171C26; accent-color: #1B212D; }
+.dark:hover { background: #283143; }
+.dark:pressed { background: #0C0E14; }
+.link { background: #F3F5FA; color: #2F6FED; border-width: 0; shadow: 0; }
+
+tooltip { background: #E6141B2A;  color: #FFFFFF;  border-width: 0;  radius: 9;  font-size: 14; }

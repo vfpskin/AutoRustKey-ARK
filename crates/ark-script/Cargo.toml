@@ -1,0 +1,9 @@
+[package]
+name = "ark-script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AutoHotkey v2-style lexer and parser for AutoRustKey (.ahk / .ark)."
+
+[dependencies]
+ark-hotkey = { path = "../ark-hotkey" }

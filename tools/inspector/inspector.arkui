@@ -1,0 +1,220 @@
+arkui 2
+
+; =============================================================================
+; inspector.arkui - main window of the inspector (GDI+ with dark skin)
+; -----------------------------------------------------------------------------
+; Top bar (follow mouse, status and notices), two data columns and
+; bottom bar (the lines for the script and the buttons). The logic lives in
+; inspector.ark, which loads inspector-dark.arkskin at startup.
+; The "Controls of..." and "Macro" windows are native Gui() windows of the script.
+; =============================================================================
+
+window {
+  title: "Window Inspector"
+  width: 540
+  height: 420
+  min-width: 540
+  min-height: 420
+  theme: dark
+  on.close: Quit
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+  margin: 0
+
+  stack vertical app {
+    spacing: 0
+    padding: 0
+    margin: 0
+    width: fill
+    height: fill
+
+    stack horizontal top {
+      class: bar
+      spacing: 8
+      padding: 5 8
+      margin: 0
+      width: fill
+      height: 34
+      align: center
+
+      control toggle follow {
+        text: "Follow mouse"
+        width: 138
+        height: 24
+        margin: 0
+      }
+
+      control text status {
+        text: "●  Live"
+        width: 90
+        height: 16
+        margin: 0
+        class: live
+      }
+
+      control text notice {
+        text: ""
+        width: fill
+        height: 16
+        margin: 0
+        class: muted
+        text-align: right
+      }
+    }
+
+    control text line_top {
+      text: ""
+      width: fill
+      height: 1
+      margin: 0
+      class: line
+    }
+
+    ; Double click on a row copies the full value.
+    stack horizontal data {
+      spacing: 16
+      padding: 5 10 4 10
+      margin: 0
+      width: fill
+      height: fill
+
+      control listview lv1 {
+        text: "Data|Value"
+        width: fill
+        height: fill
+        margin: 0
+        class: data
+      }
+
+      control listview lv2 {
+        text: "Data|Value"
+        width: fill
+        height: fill
+        margin: 0
+        class: data
+      }
+    }
+
+    control text line_bottom {
+      text: ""
+      width: fill
+      height: 1
+      margin: 0
+      class: line
+    }
+
+    stack vertical bottom {
+      class: bar
+      spacing: 4
+      padding: 7 10 9 10
+      margin: 0
+      width: fill
+      height: 122
+
+      control text for_script {
+        text: "FOR THE SCRIPT"
+        width: fill
+        height: 14
+        margin: 0
+        class: section
+      }
+
+      stack horizontal row1 {
+        spacing: 4
+        padding: 0
+        margin: 0
+        width: fill
+        height: 24
+
+        control edit line1 {
+          text: ""
+          width: fill
+          height: 24
+          margin: 0
+        }
+
+        control button copy1 {
+          text: ""
+          icon: "copy.png"
+          icon-size: 12
+          width: 24
+          height: 24
+          margin: 0
+          class: icon
+          on.click: CopyLine1
+        }
+      }
+
+      stack horizontal row2 {
+        spacing: 4
+        padding: 0
+        margin: 0
+        width: fill
+        height: 24
+
+        control edit line2 {
+          text: ""
+          width: fill
+          height: 24
+          margin: 0
+        }
+
+        control button copy2 {
+          text: ""
+          icon: "copy.png"
+          icon-size: 12
+          width: 24
+          height: 24
+          margin: 0
+          class: icon
+          on.click: CopyLine2
+        }
+      }
+
+      stack horizontal buttons {
+        spacing: 6
+        padding: 4 0 0 0
+        margin: 0
+        width: fill
+        height: 32
+
+        control button copy_all {
+          text: "Copy all"
+          width: 100
+          height: 28
+          margin: 0
+          on.click: CopyAll
+        }
+
+        control button show_controls {
+          text: "Show controls"
+          width: 104
+          height: 28
+          margin: 0
+          on.click: ShowControls
+        }
+
+        control text spacer {
+          text: ""
+          width: fill
+          height: 28
+          margin: 0
+        }
+
+        control button record {
+          text: "●  Record macro"
+          width: 116
+          height: 28
+          margin: 0
+          class: rec
+          on.click: StartRecording
+        }
+      }
+    }
+  }
+}
