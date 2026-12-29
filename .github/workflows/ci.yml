@@ -55,8 +55,12 @@ jobs:
           key: ${{ matrix.target }}
       - name: Unit tests
         run: cargo test --workspace --target ${{ matrix.target }} -Z build-std=std,panic_abort
-      - name: Build release
-        run: cargo build --release --target ${{ matrix.target }} -Z build-std=std,panic_abort
+      # Same script as the real installers: it also keeps build paths out of the .exe.
+      - name: Build release and prepare the installer files
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build_installer.ps1 -StageOnly -Arch ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: The .exe has the right architecture and only Windows 7 APIs
         shell: pwsh
         run: |
@@ -66,7 +70,5 @@ jobs:
       - name: Installer files match the sources
         shell: pwsh
         run: |
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build_installer.ps1 -SkipBuild -StageOnly -Arch ${{ matrix.arch }}
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\verify_payload.ps1 -Arch ${{ matrix.arch }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
