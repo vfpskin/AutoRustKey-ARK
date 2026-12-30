@@ -1,0 +1,22 @@
+#ArkUI "customers.arkui"
+ArkUI.LoadSkin(A_ScriptDir "\customers.arkskin")
+
+db := SqliteDB(":memory:")
+db.Exec("CREATE TABLE customer (name TEXT, city TEXT, balance REAL)")
+for c in [["Anna Berg", "Oslo", 1250.5], ["Bruno Costa", "Porto", 310], ["Chloe Martin", "Lyon", 0], ["Daniel Novak", "Prague", 2890.75], ["Emma Olsen", "Bergen", 74.9], ["Liam Walsh", "Cork", 615]]
+    db.Exec("INSERT INTO customer VALUES (?, ?, ?)", c)
+
+list := ArkUI["list"]
+list.ModifyCol(1, "300 Strong"), list.ModifyCol(2, "220 Muted"), list.ModifyCol(3, "150 Right")
+Search()
+
+Search(*) {
+    like := "%" ArkUI["search"].Text "%"
+    list.Delete()
+    sum := 0
+    for row in db.Query("SELECT name, city, balance FROM customer WHERE name LIKE ? OR city LIKE ? ORDER BY name", [like, like]) {
+        list.Add("", row[1], row[2], Format("{:.2f}", row[3]))
+        sum += row[3]
+    }
+    ArkUI["total"].Text := list.GetCount() " customers, total balance " Format("{:.2f}", sum)
+}

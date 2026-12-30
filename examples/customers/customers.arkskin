@@ -1,0 +1,8 @@
+window { background: #F3F5FA; color: #1B2233; accent-color: #2F6FED; title-background: #FFFFFF; title-color: #1B2233; }
+.page { background: #F3F5FA; border-width: 0; radius: 0; shadow: none; }
+text { color: #1B2233; font-family: Plus Jakarta Sans; font-size: 14; }
+.title { font-family: Plus Jakarta Sans ExtraBold; font-size: 24; }
+.dim { color: #667085; font-size: 13; }
+edit { background: #FFFFFF; color: #1B2233; border-color: #DFE4EE; border-width: 1; radius: 10; shadow: none; padding: 12; font-family: Plus Jakarta Sans; font-size: 14; placeholder-color: #667085; transition: border-color 200ms; }
+edit:focus { border-color: #2F6FED; focus-ring: #E8F0FE; }
+listview { background: #FFFFFF; color: #1B2233; border-color: #DFE4EE; border-width: 1; radius: 12; shadow: none; font-family: Plus Jakarta Sans; font-size: 14; row-height: 42; header-height: 38; header-background: #F6F8FC; header-color: #667085; stripe: false; row-line-color: #DFE4EE; cell-padding: 12; hover-background: #F6F8FC; selection-background: #E8F0FE; selection-color: #1B2233; strong-font-family: Plus Jakarta Sans Bold; muted-color: #667085; }

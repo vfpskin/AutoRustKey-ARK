@@ -1,0 +1,61 @@
+arkui 2
+
+window {
+  title: "Customers"
+  width: 760
+  height: 460
+  min-width: 520
+  min-height: 360
+  theme: light
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+
+  stack vertical page {
+    width: fill
+    height: fill
+    spacing: 14
+    padding: 22
+    class: page
+
+    stack horizontal top {
+      width: fill
+      height: 40
+      spacing: 12
+      padding: 0
+      align: center
+
+      control text title {
+        text: "Customers"
+        width: fill
+        height: 32
+        class: title
+      }
+
+      control edit search {
+        text: ""
+        placeholder: "Search by name or city"
+        width: 260
+        height: 38
+        on.change: Search
+      }
+    }
+
+    control listview list {
+      text: "Name|City|Balance"
+      width: fill
+      height: fill
+    }
+
+    control text total {
+      text: ""
+      width: fill
+      height: 20
+      class: dim
+    }
+  }
+}

@@ -40,6 +40,12 @@ the SHA-256 of its files.
 }
 ```
 
+A window that searches an SQLite database as you type, in three small files:
+[`examples/customers`](examples/customers). Download them to the same folder and
+run `customers.ark`.
+
+![The customers example](docs/images/customers.png)
+
 ## Run and check
 
 ```powershell
