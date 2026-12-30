@@ -46,6 +46,11 @@ run `customers.ark`.
 
 ![The customers example](docs/images/customers.png)
 
+The original Window Spy of AutoHotkey v2, unmodified, moves from its classic
+window to an `.arkui` one while it runs, with dark and light themes (demo 4):
+
+![Window Spy: the classic window and the new one, dark and light](docs/images/windowspy.png)
+
 ## Run and check
 
 ```powershell
