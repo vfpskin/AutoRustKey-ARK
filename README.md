@@ -51,6 +51,10 @@ window to an `.arkui` one while it runs, with dark and light themes (demo 4):
 
 ![Window Spy: the classic window and the new one, dark and light](docs/images/windowspy.png)
 
+A desktop in one window, with landscapes, a dock, widgets and apps (demo 2):
+
+![The desktop demo](docs/images/desktop.png)
+
 ## Run and check
 
 ```powershell
