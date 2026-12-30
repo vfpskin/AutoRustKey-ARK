@@ -20,7 +20,7 @@
   #define MyArch "x64"
 #endif
 #ifndef MyAppVersion
-  #define MyAppVersion "0.3.0"
+  #define MyAppVersion "0.3.1"
 #endif
 
 ; La comparacion TIENE que ser de cadenas. Los valores de /D llegan como texto,
@@ -135,6 +135,7 @@ Name: "{group}\Ark2Exe - compile .ark"; Filename: "{app}\ark2exe.exe"; WorkingDi
 Name: "{group}\Showcase"; Filename: "{app}\{#MyAppExe}"; Parameters: """{app}\Examples\1_showcase.ark"""; WorkingDir: "{app}"
 Name: "{group}\Desktop"; Filename: "{app}\{#MyAppExe}"; Parameters: """{app}\Examples\2_desktop.ark"""; WorkingDir: "{app}"
 Name: "{group}\Manual"; Filename: "{app}\{#MyAppExe}"; Parameters: """{app}\Examples\3_manual.ark"""; WorkingDir: "{app}"
+Name: "{group}\Window Spy demo"; Filename: "{app}\{#MyAppExe}"; Parameters: """{app}\Examples\4_windowspy.ark"""; WorkingDir: "{app}"
 Name: "{autodesktop}\AutoRustKey Showcase"; Filename: "{app}\{#MyAppExe}"; Parameters: """{app}\Examples\1_showcase.ark"""; WorkingDir: "{app}"; Tasks: escritorio
 
 [Registry]

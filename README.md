@@ -116,11 +116,13 @@ never bump. Output goes to `dist\AutoRustKey-<version>-<arch>-Setup.exe`.
 | `examples/demos/1_showcase.ark` | Seven-page showcase with three themes, effects, PDF report and notices. |
 | `examples/demos/2_desktop.ark` | A desktop in one window: landscapes, dock, widgets and apps. |
 | `examples/demos/3_manual.ark` | The manuals live: one panel per subject and a strip showing the last line run. |
+| `examples/demos/4_windowspy.ark` | The original Window Spy of AutoHotkey v2 moves to a modern window while it runs. |
 
 ```powershell
 ark.exe examples\demos\1_showcase.ark
 ark.exe examples\demos\2_desktop.ark
 ark.exe examples\demos\3_manual.ark
+ark.exe examples\demos\4_windowspy.ark
 ```
 
 ## Compatibility
@@ -134,4 +136,6 @@ properties are not counted yet.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE). The exception is demo 4 (`examples/demos/4_windowspy*`),
+which includes the Window Spy of AutoHotkey and is under the GNU GPL v2: see
+[`4_windowspy_LICENSE.txt`](examples/demos/4_windowspy_LICENSE.txt).

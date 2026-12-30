@@ -1,0 +1,255 @@
+; ARK demo 4 - Window Spy gets a new face while it runs.
+;
+; 4_windowspy_original.ahk is the Window Spy that ships with AutoHotkey v2, byte
+; for byte. It starts as always, with native controls. After 5 seconds this
+; script gives it an .arkui window: the original code keeps running and keeps
+; writing to oGui["Ctrl_..."]; only the object behind oGui changes.
+;
+; Window Spy belongs to the AutoHotkey project. This demo is distributed under
+; the GNU GPL v2: see 4_windowspy_LICENSE.txt.
+
+#ArkUI "4_windowspy.arkui"
+ArkUI.LoadSkin(A_ScriptDir "\4_windowspy-dark.arkskin")
+
+#Include "4_windowspy_original.ahk"
+
+MsgBox "This is the original Window Spy of AutoHotkey v2, unmodified, running in ARK.`n`n"
+    . "Press OK and wait 5 seconds: the same script will move to a new GUI without stopping.",
+    "Window Spy demo", "Iconi 262144"
+CountDown()
+
+; The seconds left, in the title of the classic window.
+CountDown() {
+    static left := 5
+    if (left = 0) {
+        Modernize()
+        return
+    }
+    oGui.Title := "New GUI in " left "..."
+    left -= 1
+    SetTimer CountDown, -1000
+}
+
+Modernize() {
+    global oGui
+    MsgBox "Now with a new GUI!", "Window Spy", "Iconi 262144"
+
+    old := oGui
+    modern := ModernSpy()
+    for name in ["txtNotFrozen", "txtFrozen", "txtMouseCtrl", "txtFocusCtrl"]
+        modern.%name% := old.%name%
+    for name in ["Ctrl_FollowMouse", "Ctrl_IsSlow"]
+        modern[name].Value := old[name].Value
+    for name in ["Ctrl_SBText", "Ctrl_VisText", "Ctrl_AllText"]
+        ArkUI[name].Opt("+ReadOnly")
+    Theme.Apply()
+
+    WinGetPos &x, &y, &w, &h, "ahk_id " old.Hwnd
+    WorkArea(x + w // 2, y + h // 2, &left, &top, &right, &bottom)
+    if (bottom - top < 950) {
+        Size.w := 380, Size.h := 630, Size.skin := "-small"
+        Theme.Load()
+    } else
+        ArkUI.SetMinSize(440, 640)
+    old.OnEvent("Size", WinSpySize, 0)
+    oGui := modern              ; <- the whole change, as far as Window Spy knows
+    Update()
+    SetTimer Update, 0         ; reading the pixel color may be slow: not during the fade
+    Loop 10 {
+        WinSetTransparent 255 - A_Index * 25, "ahk_id " old.Hwnd
+        Sleep 20
+    }
+    old.Destroy()
+    SetTimer Update, 250
+    ArkUI.Opt("+AlwaysOnTop +Resize DragStrip=38")
+    ArkUI.Show("NoActivate")
+    FitScreen(x + w // 2, y + h // 2)
+}
+
+; 468 x 950 like the design; on lower screens, a small version the size of the
+; classic Window Spy.
+class Size {
+    static w := 468, h := 950, skin := ""
+}
+
+; Centered on (cx, cy), inside the work area of that monitor.
+FitScreen(cx, cy) {
+    WorkArea(cx, cy, &left, &top, &right, &bottom)
+    id := "ahk_id " ArkUI.Hwnd
+    WinGetPos , , &outW, &outH, id
+    WinGetClientPos , , &inW, &inH, id
+    frame := outH - inH         ; invisible resize border, top and bottom
+    w := Size.w + outW - inW
+    h := Min(Size.h + frame, bottom - top + frame // 2)
+    x := Max(left, Min(cx - w // 2, right - w))
+    y := Max(top, Min(cy - h // 2, bottom + frame // 2 - h))
+    WinMove x, y, w, h, id
+}
+
+; The screen without the taskbar, on the monitor that contains that point.
+WorkArea(cx, cy, &left, &top, &right, &bottom) {
+    MonitorGetWorkArea , &left, &top, &right, &bottom
+    Loop MonitorGetCount() {
+        MonitorGetWorkArea A_Index, &l, &t, &r, &b
+        if (cx >= l && cx < r && cy >= t && cy < b)
+            left := l, top := t, right := r, bottom := b
+    }
+}
+
+; What Window Spy uses of a Gui: Hwnd, its own txt... properties and the controls.
+class ModernSpy {
+    fields := Map()
+
+    Hwnd => ArkUI.Hwnd
+
+    __Item[name] {
+        get {
+            if !this.fields.Has(name)
+                this.fields[name] := SpyField(name, this.fields.Count + 1)
+            return this.fields[name]
+        }
+    }
+}
+
+class SpyField {
+    __New(name, id) {
+        this.name := name
+        this.Hwnd := id         ; UpdateText() only needs a different number per control
+        this.text := ""
+    }
+
+    Value {
+        get => this.text
+        set {
+            this.text := value
+            this.Paint(value)
+        }
+    }
+
+    ; Spreads the text that Window Spy writes over the controls of the new window.
+    Paint(text) {
+        lines := StrSplit(text, "`n")
+        switch this.name {
+        case "Ctrl_FollowMouse", "Ctrl_IsSlow":
+            ArkUI[this.name].Icon := Theme.Switch(text)
+        case "Ctrl_Title":
+            ArkUI["Ctrl_Title1"].Class := StrLen(Line(lines, 1)) > 34 ? "name-long" : "name"
+            Put("Ctrl_Title1", Line(lines, 1))
+            Loop 4
+                Put("Ctrl_Title" A_Index + 1, RegExReplace(Line(lines, A_Index + 1), "^ahk_\w+ "))
+        case "Ctrl_MousePos":
+            Loop 3
+                Cells("Ctrl_MousePos" A_Index, "xy", Line(lines, A_Index))
+            hex := SubStr(Line(lines, 4), 8, 6)
+            Put("Ctrl_MousePos4", hex)
+            Put("rgb_R", "R " SubStr(hex, 1, 2))
+            Put("rgb_G", "G " SubStr(hex, 3, 2))
+            Put("rgb_B", "B " SubStr(hex, 5, 2))
+            ArkUI["swatch"].SetBackground("#" hex)
+        case "Ctrl_Ctrl":
+            Loop 2 {
+                value := SubStr(Line(lines, A_Index), InStr(Line(lines, A_Index), "`t") + 1)
+                Put("Ctrl_Ctrl" A_Index, value = "" ? "—" : value)
+            }
+            Cells("Ctrl_Ctrl3", "xywh", Line(lines, 3))
+            Cells("Ctrl_Ctrl4", "xywh", Line(lines, 4))
+        case "Ctrl_Pos":
+            Cells("Ctrl_Pos1", "xywh", Line(lines, 1))
+            Cells("Ctrl_Pos2", "xywh", Line(lines, 2))
+        case "Ctrl_CtrlLabel":
+            Put(this.name, RTrim(text, ":"))
+        case "Ctrl_Freeze":
+            frozen := (text = "(Updates suspended)")
+            Put(this.name, frozen ? "- updates suspended" : "to suspend updates")
+            ArkUI["kbd1"].Class := ArkUI["kbd2"].Class := frozen ? "kbd-on" : "kbd"
+        default:
+            Put(this.name, text)
+        }
+    }
+}
+
+Put(name, value) {
+    ArkUI[name].Value := value
+}
+
+Line(lines, n) {
+    return lines.Has(n) ? lines[n] : ""
+}
+
+; The numbers of one line ("Screen:<tab>x: 1<tab>y: 2...") to the cells name_x, name_y...
+Cells(name, letters, text) {
+    pos := 1
+    Loop Parse letters {
+        pos := RegExMatch(text, "-?\d+", &number, pos)
+        Put(name A_LoopField, pos ? number[0] : "")
+        pos := pos ? pos + number.Len[0] : StrLen(text) + 1
+    }
+}
+
+; --- The buttons of the new window ---------------------------------------------
+
+FlipFollow(*) {
+    oGui["Ctrl_FollowMouse"].Value := !oGui["Ctrl_FollowMouse"].Value
+}
+
+FlipSlow(*) {
+    oGui["Ctrl_IsSlow"].Value := !oGui["Ctrl_IsSlow"].Value
+}
+
+SwitchMode(*) {
+    Theme.dark := !Theme.dark
+    Theme.Load()
+    Theme.Apply()
+    for name in ["Ctrl_FollowMouse", "Ctrl_IsSlow"]
+        oGui[name].Paint(oGui[name].Value)
+}
+
+SpyMinimize(*) {
+    WinMinimize "ahk_id " ArkUI.Hwnd
+}
+
+SpyMaximize(*) {
+    id := "ahk_id " ArkUI.Hwnd
+    if (WinGetMinMax(id) = 1)
+        WinRestore id
+    else
+        WinMaximize id
+}
+
+SpyClose(*) {
+    ExitApp
+}
+
+; The drawings that change with the theme.
+class Theme {
+    static dark := true
+
+    static Load() {
+        ArkUI.LoadSkin(A_ScriptDir "\4_windowspy-" (this.dark ? "dark" : "light") Size.skin ".arkskin")
+    }
+
+    static Svg(size, body) {
+        return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " size "'>" body "</svg>"
+    }
+
+    static Apply() {
+        ink := this.dark ? "#eceff5" : "#1a2130"
+        pen := "<g fill='none' stroke='" ink "' stroke-linecap='round' stroke-linejoin='round' stroke-width='"
+        ArkUI["spy_icon"].Value := this.Svg("24 24", "<path d='M7.5 9 9 3.5c2 1 4 1 6 0L16.5 9z' fill='" ink "'/>"
+            . pen "2.2'><path d='M2 10.5h20'/></g>"
+            . pen "1.8'><circle cx='7.5' cy='16.5' r='3.3'/><circle cx='16.5' cy='16.5' r='3.3'/><path d='M10.8 16q1.2-.8 2.4 0'/></g>")
+        ArkUI["b_mode"].Icon := this.Svg("24 24", pen "1.7'>" (this.dark
+            ? "<circle cx='12' cy='12' r='4.2'/><path d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.800l1.5-1.5'/>"
+            : "<path d='M20 14.5A8.5 8.5 0 0 1 9.500 4a8.5 8.5 0 1 0 10.5 10.5z'/>") "</g>")
+        ArkUI["b_min"].Icon := this.Svg("11 11", pen "1'><path d='M0 5.5h11'/></g>")
+        ArkUI["b_max"].Icon := this.Svg("11 11", pen "1'><rect x='.6' y='.6' width='9.8' height='9.8'/></g>")
+        ArkUI["b_close"].Icon := this.Svg("11 11", pen "1'><path d='M.5 .5l10 10M10.5 .5l-10 10'/></g>")
+    }
+
+    static Switch(on) {
+        accent := this.dark ? "#5b9dff" : "#1f66d6"
+        return this.Svg("34 18", on
+            ? "<rect width='34' height='18' rx='9' fill='" accent "'/><circle cx='25' cy='9' r='5' fill='" (this.dark ? "#0e1420" : "#ffffff") "'/>"
+            : "<rect x='.5' y='.5' width='33' height='17' rx='8.5' fill='none' stroke='#7d889d'/><circle cx='9' cy='9' r='5' fill='" (this.dark ? "#b4bdcc" : "#667085") "'/>")
+    }
+}

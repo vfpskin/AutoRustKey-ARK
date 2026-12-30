@@ -6,7 +6,7 @@
 // tambien**: `rc.exe` no lee `Cargo.toml`.
 //
 //   icono   -> ..\..\imgs\ico\AutoRustKey.ico   (el id 1 es el que usa Windows)
-//   version -> 0.3.0
+//   version -> 0.3.1
 
 #pragma code_page(65001)
 
@@ -16,8 +16,8 @@
 1 24 "ark.manifest"
 
 1 VERSIONINFO
-FILEVERSION     0,3,0,0
-PRODUCTVERSION  0,3,0,0
+FILEVERSION     0,3,1,0
+PRODUCTVERSION  0,3,1,0
 FILEFLAGSMASK   0x3fL
 FILEFLAGS       0x0L
 FILEOS          0x40004L
@@ -31,12 +31,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "AutoRustKey"
             VALUE "FileDescription",  "AutoRustKey - interprete de AutoHotkey v2 en Rust"
-            VALUE "FileVersion",      "0.3.0.0"
+            VALUE "FileVersion",      "0.3.1.0"
             VALUE "InternalName",     "ark"
             VALUE "LegalCopyright",   "AutoRustKey"
             VALUE "OriginalFilename", "ark.exe"
             VALUE "ProductName",      "AutoRustKey"
-            VALUE "ProductVersion",   "0.3.0"
+            VALUE "ProductVersion",   "0.3.1"
         END
     END
     BLOCK "VarFileInfo"

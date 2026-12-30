@@ -118,6 +118,7 @@ list. The shipped skins define both selectors. If you only declare
 | `disabled-color` | color | Exact text of a disabled `toggle`. |
 | `align` | `left` / `center` / `right` | Aligns the control label. **Does not** affect `ListView` cells or headers: use `lv.ModifyCol(N, "Right")` per column. |
 | `wrap` | `true` / `false` | Line wrapping in `Text`: the text is distributed across lines within the control width. Opt-in: without this property the text is clipped. The `.arkui` `wrap: true` property wins over the skin. |
+| `text-overflow` | `ellipsis` / `clip` | `Text` on one line that does not fit: `ellipsis` ends it in `…`. By default it is clipped. |
 | `scrollbar-track` | color | Track of the `ListView` / `ListBox` scrollbar. If missing, it is derived from `color` with alpha. |
 | `scrollbar-thumb` | color | The thumb that is dragged. |
 | `scrollbar-arrow` | color | The two little triangles (up/down). |

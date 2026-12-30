@@ -1,0 +1,1051 @@
+; Window Spy, the new window (demo 4). Structure only: the logic is the original
+; script and the colors are in the two 4_windowspy-*.arkskin files.
+;
+; Every section takes a percentage of the height and its rows share it, so the
+; same window works at 468 x 950 and, with the letters of the -small skins,
+; at 380 x 630 on low screens.
+arkui 2
+
+window {
+  title: "Window Spy for AHKv2"
+  width: 468
+  height: 950
+  min-width: 360
+  min-height: 600
+  caption: false
+  visible: false
+  on.close: WinSpyClose
+}
+
+grid root {
+  rows: 1
+  columns: 1
+  gap: 0
+  padding: 0
+
+  stack vertical page {
+    width: fill
+    height: fill
+    spacing: 0
+    padding: 0
+    class: page
+    stack horizontal bar {
+      width: fill
+      height: 38
+      spacing: 0
+      padding: 0 0 0 16
+      align: center
+      class: head
+      control picture spy_icon {
+        text: ""
+        width: 19
+        height: 19
+      }
+      control text bar_gap {
+        text: ""
+        width: 9
+        height: 38
+      }
+      control text bar_title {
+        text: "Window Spy for AHKv2"
+        width: fill
+        height: 38
+      }
+      control button b_mode {
+        text: ""
+        width: 46
+        height: 38
+        icon-size: 18
+        tooltip: "Dark / Light"
+        on.click: SwitchMode
+        class: bar-btn
+      }
+      control button b_min {
+        text: ""
+        width: 46
+        height: 38
+        icon-size: 11
+        tooltip: "Minimize"
+        on.click: SpyMinimize
+        class: bar-btn
+      }
+      control button b_max {
+        text: ""
+        width: 46
+        height: 38
+        icon-size: 11
+        tooltip: "Maximize"
+        on.click: SpyMaximize
+        class: bar-btn
+      }
+      control button b_close {
+        text: ""
+        width: 46
+        height: 38
+        icon-size: 11
+        tooltip: "Close"
+        on.click: SpyClose
+        class: bar-btn close
+      }
+    }
+    stack vertical body {
+      width: fill
+      height: fill
+      spacing: 0
+      padding: 0
+      stack vertical title {
+        width: fill
+        height: 15%
+        spacing: 0
+        padding: 0 18
+        class: head
+        control text gap1 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal title_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control text title_label {
+            text: "Window Title, Class and Process"
+            width: fill
+            height: 24
+            class: soft
+          }
+          control text follow_label {
+            text: "Follow Mouse"
+            width: 90
+            height: 24
+            on.click: FlipFollow
+            class: right
+          }
+          control button Ctrl_FollowMouse {
+            text: ""
+            width: 34
+            height: 18
+            icon-size: fill
+            tooltip: "Follow Mouse"
+            on.click: FlipFollow
+            class: switch
+          }
+        }
+        control text gap2 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control text Ctrl_Title1 {
+          text: ""
+          width: fill
+          height: 30
+          class: name
+        }
+        control text gap3 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal ids0 {
+          width: fill
+          height: 18%
+          spacing: 0
+          padding: 0
+          control text id_l2 {
+            text: "ahk_class"
+            width: 18%
+            height: fill
+            class: soft
+          }
+          control text Ctrl_Title2 {
+            text: ""
+            width: fill
+            height: fill
+            class: str
+          }
+          control text id_gap0 {
+            text: ""
+            width: 12
+            height: fill
+          }
+          control text id_l3 {
+            text: "ahk_exe"
+            width: 18%
+            height: fill
+            class: soft
+          }
+          control text Ctrl_Title3 {
+            text: ""
+            width: fill
+            height: fill
+            class: str
+          }
+        }
+        stack horizontal ids1 {
+          width: fill
+          height: 18%
+          spacing: 0
+          padding: 0
+          control text id_l4 {
+            text: "ahk_pid"
+            width: 18%
+            height: fill
+            class: soft
+          }
+          control text Ctrl_Title4 {
+            text: ""
+            width: fill
+            height: fill
+            class: num
+          }
+          control text id_gap1 {
+            text: ""
+            width: 12
+            height: fill
+          }
+          control text id_l5 {
+            text: "ahk_id"
+            width: 18%
+            height: fill
+            class: soft
+          }
+          control text Ctrl_Title5 {
+            text: ""
+            width: fill
+            height: fill
+            class: num
+          }
+        }
+        control text gap4 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line5 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical mouse {
+        width: fill
+        height: 14%
+        spacing: 0
+        padding: 0 18
+        control text gap6 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal mouse_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture mouse_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#d9502a'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 4.5l10.5 8-4.8 .8 2.5 5-2.3 1.1-2.500-5L7 17.500z' fill='#fff' stroke='none'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text mouse_title {
+            text: "Mouse Position"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap7 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal mouse_split {
+          width: fill
+          height: 57%
+          spacing: 0
+          padding: 0
+          stack vertical mouse_table {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            stack horizontal Ctrl_MousePos1_row {
+              width: fill
+              height: fill
+              spacing: 0
+              padding: 0
+              control text Ctrl_MousePos1_label {
+                text: "Screen"
+                width: 42%
+                height: fill
+                class: soft
+              }
+              control text Ctrl_MousePos1x_l {
+                text: "x"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos1x {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+              control text Ctrl_MousePos1y_l {
+                text: "y"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos1y {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+            }
+            stack horizontal Ctrl_MousePos2_row {
+              width: fill
+              height: fill
+              spacing: 0
+              padding: 0
+              control text Ctrl_MousePos2_label {
+                text: "Window"
+                width: 42%
+                height: fill
+                class: soft
+              }
+              control text Ctrl_MousePos2x_l {
+                text: "x"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos2x {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+              control text Ctrl_MousePos2y_l {
+                text: "y"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos2y {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+            }
+            stack horizontal Ctrl_MousePos3_row {
+              width: fill
+              height: fill
+              spacing: 0
+              padding: 0
+              control text Ctrl_MousePos3_label {
+                text: "Client (default)"
+                width: 42%
+                height: fill
+                class: soft
+              }
+              control text Ctrl_MousePos3x_l {
+                text: "x"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos3x {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+              control text Ctrl_MousePos3y_l {
+                text: "y"
+                width: 19
+                height: fill
+                class: pos
+              }
+              control text Ctrl_MousePos3y {
+                text: ""
+                width: fill
+                height: fill
+                class: value
+              }
+            }
+          }
+          control text swatch {
+            text: ""
+            width: 36
+            height: fill
+            class: swatch
+          }
+          control text sw_gap {
+            text: ""
+            width: 12
+            height: fill
+          }
+          stack vertical color {
+            width: 24%
+            height: fill
+            spacing: 0
+            padding: 0
+            control text color_l {
+              text: "Color"
+              width: fill
+              height: 28%
+              class: small
+            }
+            control text Ctrl_MousePos4 {
+              text: ""
+              width: fill
+              height: fill
+              class: hex
+            }
+            stack horizontal rgb {
+              width: fill
+              height: 30%
+              spacing: 0
+              padding: 0
+              control text rgb_R {
+                text: ""
+                width: 33%
+                height: fill
+                class: chanR
+              }
+              control text rgb_G {
+                text: ""
+                width: 35%
+                height: fill
+                class: chanG
+              }
+              control text rgb_B {
+                text: ""
+                width: fill
+                height: fill
+                class: chanB
+              }
+            }
+          }
+        }
+        control text gap8 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line9 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical control {
+        width: fill
+        height: 16%
+        spacing: 0
+        padding: 0 18
+        control text gap10 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal control_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture control_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#0b8572'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='7' width='15' height='10' rx='3'/><path d='M8.5 12h7'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text Ctrl_CtrlLabel {
+            text: "Control Under Mouse Position"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap11 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack vertical control_rows {
+          width: fill
+          height: 70%
+          spacing: 0
+          padding: 0
+          stack horizontal Ctrl_Ctrl1_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Ctrl1_label {
+              text: "ClassNN"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Ctrl1 {
+              text: ""
+              width: fill
+              height: fill
+              class: str
+            }
+          }
+          stack horizontal Ctrl_Ctrl2_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Ctrl2_label {
+              text: "Text"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Ctrl2 {
+              text: ""
+              width: fill
+              height: fill
+              class: str
+            }
+          }
+          stack horizontal Ctrl_Ctrl3_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Ctrl3_label {
+              text: "Screen"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Ctrl3x_l {
+              text: "x"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Ctrl3x {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl3y_l {
+              text: "y"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Ctrl3y {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl3w_l {
+              text: "w"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Ctrl3w {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl3h_l {
+              text: "h"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Ctrl3h {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+          }
+          stack horizontal Ctrl_Ctrl4_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Ctrl4_label {
+              text: "Client"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Ctrl4x_l {
+              text: "x"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Ctrl4x {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl4y_l {
+              text: "y"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Ctrl4y {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl4w_l {
+              text: "w"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Ctrl4w {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Ctrl4h_l {
+              text: "h"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Ctrl4h {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+          }
+        }
+        control text gap12 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line13 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical active {
+        width: fill
+        height: 11%
+        spacing: 0
+        padding: 0 18
+        control text gap14 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal active_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture active_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#6a45d8'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='5' width='15' height='14' rx='2'/><path d='M4.5 10h15'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text active_title {
+            text: "Active Window Position"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap15 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack vertical active_rows {
+          width: fill
+          height: 51%
+          spacing: 0
+          padding: 0
+          stack horizontal Ctrl_Pos1_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Pos1_label {
+              text: "Screen"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Pos1x_l {
+              text: "x"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Pos1x {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos1y_l {
+              text: "y"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Pos1y {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos1w_l {
+              text: "w"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Pos1w {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos1h_l {
+              text: "h"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Pos1h {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+          }
+          stack horizontal Ctrl_Pos2_row {
+            width: fill
+            height: fill
+            spacing: 0
+            padding: 0
+            control text Ctrl_Pos2_label {
+              text: "Client"
+              width: 20%
+              height: fill
+              class: soft
+            }
+            control text Ctrl_Pos2x_l {
+              text: "x"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Pos2x {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos2y_l {
+              text: "y"
+              width: 19
+              height: fill
+              class: pos
+            }
+            control text Ctrl_Pos2y {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos2w_l {
+              text: "w"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Pos2w {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+            control text Ctrl_Pos2h_l {
+              text: "h"
+              width: 19
+              height: fill
+              class: size
+            }
+            control text Ctrl_Pos2h {
+              text: ""
+              width: fill
+              height: fill
+              class: value
+            }
+          }
+        }
+        control text gap16 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line17 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical status {
+        width: fill
+        height: 12%
+        spacing: 0
+        padding: 0 18
+        control text gap18 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal status_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture status_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#b07400'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='5' width='15' height='14' rx='2'/><path d='M8 15.5h4M16 15.5h.1'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text status_title {
+            text: "Status Bar Text"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap19 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control edit Ctrl_SBText {
+          text: ""
+          width: fill
+          height: 48%
+          rows: 2
+        }
+        control text gap20 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line21 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack horizontal slow {
+        width: fill
+        height: 4%
+        spacing: 10
+        padding: 0 18
+        align: center
+        control button Ctrl_IsSlow {
+          text: ""
+          width: 34
+          height: 18
+          icon-size: fill
+          tooltip: "Slow TitleMatchMode"
+          on.click: FlipSlow
+          class: switch
+        }
+        control text slow_label {
+          text: "Slow TitleMatchMode"
+          width: fill
+          height: 18
+          on.click: FlipSlow
+        }
+      }
+      control text line22 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical visible {
+        width: fill
+        height: 12%
+        spacing: 0
+        padding: 0 18
+        control text gap23 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal visible_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture visible_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#c92c6f'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 12c3.8-6.5 13.2-6.5 17 0-3.8 6.5-13.2 6.5-17 0z'/><circle cx='12' cy='12' r='1.8' fill='#fff'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text visible_title {
+            text: "Visible Text"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap24 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control edit Ctrl_VisText {
+          text: ""
+          width: fill
+          height: 48%
+          rows: 2
+        }
+        control text gap25 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line26 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack vertical all {
+        width: fill
+        height: 12%
+        spacing: 0
+        padding: 0 18
+        control text gap27 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        stack horizontal all_head {
+          width: fill
+          height: 24
+          spacing: 10
+          padding: 0
+          align: center
+          control picture all_icon {
+            text: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='#1c6dd0'/><g fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 7.5h12M6 12h12M6 16.5h7'/></g></svg>"
+            width: 24
+            height: 24
+          }
+          control text all_title {
+            text: "All Text"
+            width: fill
+            height: 24
+            class: section
+          }
+        }
+        control text gap28 {
+          text: ""
+          width: fill
+          height: fill
+        }
+        control edit Ctrl_AllText {
+          text: ""
+          width: fill
+          height: 48%
+          rows: 2
+        }
+        control text gap29 {
+          text: ""
+          width: fill
+          height: fill
+        }
+      }
+      control text line30 {
+        text: ""
+        width: fill
+        height: 1
+        class: line
+      }
+      stack horizontal foot {
+        width: fill
+        height: fill
+        spacing: 0
+        padding: 0 18
+        align: center
+        class: head
+        control text foot1 {
+          text: "Hold"
+          width: 36
+          height: 18
+          class: small
+        }
+        control text kbd1 {
+          text: "Ctrl"
+          width: 36
+          height: 18
+          class: kbd
+        }
+        control text foot2 {
+          text: "or"
+          width: 26
+          height: 18
+          class: small mid
+        }
+        control text kbd2 {
+          text: "Shift"
+          width: 42
+          height: 18
+          class: kbd
+        }
+        control text Ctrl_Freeze {
+          text: ""
+          width: fill
+          height: 18
+          class: small after
+        }
+      }
+    }
+  }
+}

@@ -1716,6 +1716,14 @@ fn register_ark(register: bool) {
         println!("ark: asociacion .ark eliminada");
     }
 }
+
+/// The message of `do_compile` that is in every ark.exe and in no other program.
+const ARK_EXE_MARK: &[u8] = b"cannot read interpreter ";
+
+fn is_ark_exe(exe: &[u8]) -> bool {
+    exe.windows(ARK_EXE_MARK.len()).any(|w| w == ARK_EXE_MARK)
+}
+
 /// Lote E: compila `src` (un `.ark`/`.ahk`) en un `.exe` autónomo.
 ///
 /// Copia el binario del intérprete (por defecto el `ark.exe` que se está
@@ -1781,6 +1789,11 @@ fn do_compile(
             quit(2);
         }
     };
+    // Any other `.exe` would take the script and never run it.
+    if !is_ark_exe(&interpreter) {
+        report_error(&format!("{bin_path} is not an ark.exe: it cannot run the script"));
+        quit(2);
+    }
     // El `.exe` producido hereda la arquitectura del intérprete: si se pidió una
     // concreta y no coincide, es mejor fallar que entregar el binario erróneo.
     let interp_arch = ark_compile::pe_arch(&interpreter);
@@ -2513,7 +2526,8 @@ l := ArkUI[\"a\"]
     fn compile_embeds_the_script_into_a_standalone_exe() {
         let tmp = std::env::temp_dir();
         let bin = tmp.join("ark_fake_interp_for_test.exe");
-        std::fs::write(&bin, b"MZ\x90\x00fake-interpreter-bytes").unwrap();
+        assert!(!super::is_ark_exe(b"MZ\x90\x00any other program"));
+        std::fs::write(&bin, [b"MZ\x90\x00fake-interpreter-bytes", super::ARK_EXE_MARK].concat()).unwrap();
         let script = tmp.join("demo_compile_test.ark");
         let src = "#SingleInstance Force\nMsgBox 'compiled ok'\n";
         std::fs::write(&script, src).unwrap();
@@ -2559,7 +2573,7 @@ l := ArkUI[\"a\"]
     fn compile_with_arch_produces_a_pe_of_that_architecture() {
         let tmp = std::env::temp_dir();
         let bin = tmp.join("ark_fake_x86_interp_for_test.exe");
-        std::fs::write(&bin, fake_pe(0x014c)).unwrap();
+        std::fs::write(&bin, [&fake_pe(0x014c), super::ARK_EXE_MARK].concat()).unwrap();
         let script = tmp.join("demo_arch_test.ark");
         std::fs::write(&script, "MsgBox 'x86'\n").unwrap();
         let out = tmp.join("demo_arch_test_out.exe");

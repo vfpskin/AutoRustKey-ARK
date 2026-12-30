@@ -405,8 +405,8 @@ it to be visible; the background, border, width, and radius are defined in
 `.arkskin`. A fake `.plain` class is no longer needed to hide layout containers.
 
 A `text` **does not wrap text by default**: if the string does not fit the
-control's width, it is clipped on the right, with no warning or ellipsis. To
-distribute text across lines according to the width, set `wrap: true` on the
+control's width, it is clipped on the right. With `text-overflow: ellipsis` in
+the skin it ends in `…`. To distribute text across lines according to the width, set `wrap: true` on the
 control:
 
 ```
@@ -646,7 +646,7 @@ format:
   false.
 - `lv.Modify(n, "Group")` turns the row into a group header (a full-width band;
   `-Group` makes it normal again). `ctrl.Class := "segon"` changes the skin class
-  live. `SetImage`/`SetIcon` also work on `edit` and `picture`.
+  live, and `ctrl.Class` reads it. `SetImage`/`SetIcon` also work on `edit` and `picture`.
 - In `.arkui`: `icon-align: right` on an `edit` puts the icon at the end
   (calendar, checkmark); in compact `sidebar` items, `^N` at the end sets the
   item height (`~SERVICES^34`, `icon>All#104^44`) and `#*N` marks the counter as
@@ -683,7 +683,7 @@ format:
   `.xlsx` workbook without needing Excel. `Rows` is an Array of Arrays; a number
   goes as a number and the rest as text (so a phone number or a code does not
   lose digits, pass them as text: `x . ""`).
-  `Sheet` is `Hoja1` if omitted. It replaces the file if it exists.
+  `Sheet` is `Sheet1` if omitted. It replaces the file if it exists.
 - `ComObject(Class)`, `ComObjActive(Class)`, and `ComObjGet(Name)` handle Excel,
   Word, ADO, etc. as in AHK v2: create a new one, take the one already open, or
   open it by name (`"winmgmts:"`). They accept methods, properties, indexes

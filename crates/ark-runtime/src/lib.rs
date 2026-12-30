@@ -2894,7 +2894,7 @@ impl Interpreter {
                 // El contenedor también es un `GuiCtrl` en `ArkUI["id"]`: así el
                 // script puede cambiarle el fondo (`SetBackground`), la clase o
                 // la visibilidad, p. ej. el color de una tarjeta según el estado.
-                self.gui_make_ctrl(
+                let container = self.gui_make_ctrl(
                     &gui,
                     None,
                     Value::Str(internal_id.clone()),
@@ -2902,6 +2902,7 @@ impl Interpreter {
                     &format!("v{}", item.id),
                     "",
                 );
+                set_ctrl_class(&container, &item.class);
                 control_ids.insert(item.id, internal_id);
                 continue;
             }
@@ -2957,6 +2958,7 @@ impl Interpreter {
                 &options,
                 &text,
             );
+            set_ctrl_class(&control_object, &item.class);
             if let Value::Object(object) = control_object {
                 for (event, handler) in &item.events {
                     object.set(&format!("__on_{event}"), Value::Str(handler.clone()));
@@ -3074,7 +3076,7 @@ impl Interpreter {
                         }
                     }
                     // Igual que los contenedores de la ventana: `ArkUI["id"]`.
-                    self.gui_make_ctrl(
+                    let container = self.gui_make_ctrl(
                         gui,
                         Some(&pid),
                         Value::Str(internal_id.clone()),
@@ -3082,6 +3084,7 @@ impl Interpreter {
                         &format!("v{}", item.id),
                         "",
                     );
+                    set_ctrl_class(&container, &item.class);
                     control_ids.insert(item.id, internal_id);
                     continue;
                 }
@@ -3126,6 +3129,7 @@ impl Interpreter {
                     &options,
                     &text,
                 );
+                set_ctrl_class(&control_object, &item.class);
                 if let Value::Object(object) = control_object {
                     for (event, handler) in &item.events {
                         object.set(&format!("__on_{event}"), Value::Str(handler.clone()));
@@ -9045,16 +9049,12 @@ impl Interpreter {
                     no_activate: show.no_activate,
                     state: show.state,
                 });
-                // A native window is placed before `Show` returns, as in AHK
-                // (a `WinMove` right after reads the real rect).
-                if native {
-                    attend(ref_.hwnd);
-                    // Its `Size` event runs before `Show` returns.
-                    if self.interruptible() {
-                        self.pump_gui_ids(vec![id.clone()], true)?;
-                    }
-                } else {
-                    self.wake(ref_.hwnd);
+                // The window is on screen before `Show` returns, as in AHK
+                // (a `WinMove` right after finds it and reads the real rect).
+                attend(ref_.hwnd);
+                // The `Size` event of a native one runs before `Show` returns.
+                if native && self.interruptible() {
+                    self.pump_gui_ids(vec![id.clone()], true)?;
                 }
                 if show.state == 4 {
                     obj.set("Visible", Value::Bool(false));
@@ -15543,7 +15543,7 @@ impl Interpreter {
                     no_activate: false,
                     state: u8::from(maximized),
                 });
-                self.wake(ref_.hwnd);
+                attend(ref_.hwnd);
                 Ok(Value::Null)
             }
             "guidestroy" => {
@@ -21208,6 +21208,13 @@ fn gui_reply<T>(hwnd: ark_win::HWND, rx: &std::sync::mpsc::Receiver<T>) -> Optio
                 }
             }
         }
+    }
+}
+
+/// `ctrl.Class` of an `.arkui` control: the `class:` of its block, "" without one.
+fn set_ctrl_class(ctrl: &Value, class: &Option<String>) {
+    if let Value::Object(object) = ctrl {
+        object.set("Class", Value::Str(class.clone().unwrap_or_default()));
     }
 }
 
@@ -27276,7 +27283,7 @@ panel new_book {
         g.set("Panels", panels);
         interp.set_var("ArkUI", Value::Object(g.clone()));
         // `body` es un contenedor del panel: tambien esta en `ArkUI["id"]`.
-        let items = ark_script::parse("panel := ArkUI.Panels[\"new_book\"]\nArkUI[\"body\"].Class := \"otra\"").unwrap();
+        let items = ark_script::parse("panel := ArkUI.Panels[\"new_book\"]\nArkUI[\"body\"].Class := \"otra\"\nread := ArkUI[\"body\"].Class").unwrap();
         let stmts: Vec<_> = items
             .into_iter()
             .filter_map(|item| match item {
@@ -27285,6 +27292,8 @@ panel new_book {
             })
             .collect();
         interp.exec(&stmts).unwrap();
+        // `ctrl.Class` can be read, not only written.
+        assert_eq!(interp.get_var("read").as_text(), "otra");
     }
 
     #[test]

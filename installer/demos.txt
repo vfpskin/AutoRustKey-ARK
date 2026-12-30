@@ -4,6 +4,7 @@
 showcase-*
 2_desktop.*
 3_manual*
+4_windowspy*
 AutoRustKey.ico
 ark_icon.png
 ark_logo.png

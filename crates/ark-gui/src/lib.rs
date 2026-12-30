@@ -783,6 +783,8 @@ pub struct StyleProps {
     /// `sidebar`: `icon-tint: true` tiñe los íconos (PNG de un color) con el
     /// color del texto del ítem (normal, hover o elegido).
     pub icon_tint: Option<bool>,
+    /// `text-overflow: ellipsis`: a `Text` that does not fit ends in "…".
+    pub ellipsis: Option<bool>,
     /// `sidebar` angosta: globo con el nombre y el contador del ítem bajo el
     /// mouse (`tooltip-background`, `tooltip-color`).
     pub tooltip_bg: Option<u32>,
@@ -1106,6 +1108,7 @@ fn apply_declaration(props: &mut StyleProps, key: &str, val: &str) -> Result<(),
         "selection-style" => props.tab_selection = Some(val.trim().eq_ignore_ascii_case("tab")),
         "tab-radius" => props.tab_radius = Some(px(val)?),
         "icon-tint" => props.icon_tint = Some(matches!(val.trim().to_ascii_lowercase().as_str(), "true" | "yes" | "1" | "on")),
+        "text-overflow" => props.ellipsis = Some(lower == "ellipsis"),
         "tooltip-background" => props.tooltip_bg = parse_color(val),
         "tooltip-color" => props.tooltip_fg = parse_color(val),
         "hover-color" => props.hover_fg = parse_color(val),
@@ -4026,7 +4029,7 @@ impl Resolved {
             arrow_color, bg_image, bg_image_pos, hint_bg, track_color, thickness, subtitle,
             countdown, subtitle_size, radius_bottom, border_top, border_top_width, hint_fg,
             hint_radius, hover_bg, suffix_map, code_bg, code_fg, code_font_family, tag_radius,
-            tag_map, fit_content, tab_selection, tab_radius, icon_tint, tooltip_bg, tooltip_fg,
+            tag_map, fit_content, tab_selection, tab_radius, icon_tint, tooltip_bg, tooltip_fg, ellipsis,
             hover_fg, transform, origin, opacity, clip, inset, glass, inert, tooltip, magnify, ring_on_tab
         );
         self.ext.cascade_effects(p);
@@ -8693,6 +8696,14 @@ impl GuiWindow {
                         );
                         return;
                     }
+                }
+                if st.ext.ellipsis == Some(true) && !st.wrap {
+                    draw_text_trimmed(
+                        g, cache, &ctl.text, x + st.padding as f32, y,
+                        (w - (st.padding * 2) as f32).max(1.0), h, &st, st.fg,
+                        label_align, VAlign::Middle,
+                    );
+                    return;
                 }
                 // Opt-in wrapping. The default stays `no_wrap` so existing
                 // single-line labels are never reflowed by a skin update.
@@ -14365,7 +14376,7 @@ unsafe extern "system" fn wnd_proc(
                 if mh > 0 {
                     info.pt_min_track_size.y = mh;
                 }
-                if (*window).has_custom_title_bar() {
+                if !(*window).native_title_bar {
                     // Caption-less windows otherwise maximize to the entire
                     // monitor on Windows 7 and cover the taskbar. Keep the
                     // outer custom frame inside the monitor's work area.
@@ -14726,6 +14737,15 @@ mod tests {
         assert_eq!(win.resolve(&c).accent, 0xFF00_FF00);
         c.name = Some("cpu".into());
         assert_eq!(win.resolve(&c).accent, 0xFFFF_0000);
+    }
+
+    #[test]
+    fn text_overflow_ellipsis_is_opt_in() {
+        let mut p = StyleProps::default();
+        parse_declarations("color: #112233", "x", &mut p, &mut Vec::new());
+        assert_eq!(p.ellipsis, None);
+        parse_declarations("text-overflow: ellipsis", "x", &mut p, &mut Vec::new());
+        assert_eq!(p.ellipsis, Some(true));
     }
 
     /// `tab` no es un color: deja el del tema y solo dice cuándo se ve.

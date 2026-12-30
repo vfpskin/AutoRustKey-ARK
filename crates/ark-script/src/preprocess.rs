@@ -165,6 +165,8 @@ fn expand(
         return Err(LoadError { file: current.into(), line: 1, message: format!("#Include nesting deeper than {MAX_DEPTH} files") });
     }
     let file = out.files.len() - 1;
+    // A file saved as UTF-8 with BOM: its first line can be a directive too.
+    let source = source.trim_start_matches('\u{feff}');
     for (index, raw) in source.lines().enumerate() {
         let line = raw.trim_end_matches('\r');
         let line_no = index + 1;
@@ -400,6 +402,16 @@ mod tests {
         assert!(pre.source.contains("x := LIBFUNC()"));
         assert!(pre.source.contains("; ARK #Include lib.ark"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Notepad saves "UTF-8 with BOM": the first line is a directive all the same.
+    #[test]
+    fn include_on_the_first_line_after_a_bom() {
+        let dir = sandbox("bom");
+        std::fs::write(dir.join("a.ark"), "A() {\n}\n").unwrap();
+        let out = preprocess("\u{feff}#Include a.ark\nx := 1\n", &dir.join("main.ark")).unwrap();
+        assert_eq!(out.files.len(), 2);
+        assert!(out.source.contains("A() {"));
     }
 
     #[test]

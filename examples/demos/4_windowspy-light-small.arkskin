@@ -1,0 +1,70 @@
+/* Window Spy (demo 4), light theme. The small letters, for low screens:
+   the same rules as 4_windowspy-light.arkskin. */
+
+window { background: #FFFFFF;  color: #1A2130;  accent-color: #1F66D6;  border-color: #9AA3B3;  title-background: #EFF1F5;  title-color: #1A2130;  font-family: Inter; }
+.page { background: #FFFFFF;  border-width: 0;  shadow: none;  radius: 0; }
+.head { background: #EFF1F5;  border-width: 0;  shadow: none;  radius: 0; }
+.line { background: #D8DDE6;  border-width: 0;  radius: 0; }
+picture { background: transparent;  border-width: 0;  shadow: none;  padding: 0; }
+
+text { color: #1A2130;  font-family: Inter;  font-size: 12; }
+.name { font-family: Inter SemiBold;  font-size: 18; }
+.name-long { font-family: Inter SemiBold;  font-size: 11;  wrap: true; }
+.section { font-family: Inter SemiBold;  font-size: 12; }
+.soft { color: #566074; }
+.right { align: right; }
+.small { color: #566074;  font-size: 11; }
+.mid { align: center; }
+.after { padding: 6; }
+
+.value { font-family: JetBrains Mono;  font-size: 12; }
+.str { text-overflow: ellipsis;  color: #8F5300;  font-family: JetBrains Mono;  font-size: 12; }
+.num { text-overflow: ellipsis;  color: #6D3FC0;  font-family: JetBrains Mono;  font-size: 12; }
+.pos { color: #1A5FCC; }
+.size { color: #0B7A64; }
+
+.swatch { background: #F8F9FB;  border-color: #7D889D;  border-width: 1;  radius: 4; }
+.hex { font-family: JetBrains Mono SemiBold;  font-size: 14; }
+.chanR { color: #C0322B;  font-size: 11; }
+.chanG { color: #1D7A41;  font-size: 11; }
+.chanB { color: #1A5FCC;  font-size: 11; }
+
+edit { background: #F8F9FB;  color: #1A2130;  border-color: #D8DDE6;  border-width: 1;  radius: 5;  shadow: none;  padding: 10;  font-family: Inter;  font-size: 12;  scrollbar-track: #F8F9FB;  scrollbar-thumb: #7D889D; }
+.kbd { color: #1A2130;  background: #EFF1F5;  border-color: #7D889D;  border-width: 1;  radius: 4;  font-size: 11;  align: center; }
+.kbd-on { color: #EFF1F5;  background: #1F66D6;  border-color: #1F66D6;  border-width: 1;  radius: 4;  font-size: 11;  align: center; }
+
+button { background: #EFF1F5;  color: #1A2130;  border-width: 0;  radius: 0;  shadow: none; }
+.bar-btn:hover { background: #DCE1EA; }
+.bar-btn.close:hover { background: #c42b3a; }
+.switch { background: transparent;  border-width: 0;  radius: 9;  padding: 0;  focus-ring: tab; }
+
+/* Not used by this window: the shared part that every demo skin carries. */
+dropdownlist, combobox, datetime { background: #F6F8FC;  color: #1B2233;  border-color: #DFE4EE;  border-width: 1;  radius: 10;  shadow: none;  font-family: Plus Jakarta Sans;  font-size: 14;  arrow-color: #667085;  selection-background: #E8F0FE;  selection-color: #1F57C8; }
+/* --- own semantic palette (S81-04), made by tools/generar_paleta_skins.ps1 --- */
+/* accent #2F6FED, background #F3F5FA. Editing a class changes only that class in this skin. */
+.primary { background: #2F6FED; color: #FFFFFF; border-color: #285EC9; accent-color: #2F6FED; }
+.primary:hover { background: #5086F0; }
+.primary:pressed { background: #1358E0; }
+.secondary { background: #5A6B8C; color: #FFFFFF; border-color: #4C5B77; accent-color: #5A6B8C; }
+.secondary:hover { background: #6A7C9F; }
+.secondary:pressed { background: #4A5873; }
+.success { background: #15A35E; color: #212529; border-color: #128B50; accent-color: #15A35E; }
+.success:hover { background: #19C370; }
+.success:pressed { background: #107F49; }
+.danger { background: #E21D48; color: #FFFFFF; border-color: #C0193D; accent-color: #E21D48; }
+.danger:hover { background: #E63D62; }
+.danger:pressed { background: #BE183C; }
+.warning { background: #EFC51A; color: #212529; border-color: #CBA716; accent-color: #EFC51A; }
+.warning:hover { background: #F1CD3B; }
+.warning:pressed { background: #D2AB0F; }
+.info { background: #1AA7CB; color: #212529; border-color: #168EAD; accent-color: #1AA7CB; }
+.info:hover { background: #26BDE3; }
+.info:pressed { background: #1589A7; }
+.light { background: #EEF1F6; color: #212529; border-color: #CACDD1; accent-color: #EEF1F6; }
+.light:hover { background: #DAE1EB; }
+.light:pressed { background: #D3DBE8; }
+.dark { background: #1B212D; color: #FFFFFF; border-color: #171C26; accent-color: #1B212D; }
+.dark:hover { background: #283143; }
+.dark:pressed { background: #0C0E14; }
+.link { background: #F3F5FA; color: #2F6FED; border-width: 0; shadow: 0; }
+/* --- end semantic palette --- */

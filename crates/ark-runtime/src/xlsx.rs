@@ -97,7 +97,7 @@ fn col_name(mut i: usize) -> String {
 /// Excel rechaza nombres de hoja vacíos, de más de 31 caracteres o con `[]:*?/\`.
 fn sheet_name(s: &str) -> String {
     let n: String = s.chars().filter(|c| !"[]:*?/\\".contains(*c)).take(31).collect();
-    if n.is_empty() { "Hoja1".into() } else { n }
+    if n.is_empty() { "Sheet1".into() } else { n }
 }
 
 /// Escapa XML y quita los caracteres de control que el XML no admite.

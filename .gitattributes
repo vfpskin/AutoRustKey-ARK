@@ -19,3 +19,6 @@
 *.md      text eol=lf
 *.ark     text eol=lf
 *.arkskin text eol=lf
+# Copia exacta del Window Spy de AutoHotkey: no tocar los fines de linea.
+/examples/demos/4_windowspy_original.ahk -text
+/examples/demos/4_windowspy_LICENSE.txt -text

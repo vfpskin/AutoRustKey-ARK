@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "ark-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-compile",
  "ark-gui",
@@ -17,32 +17,32 @@ dependencies = [
 
 [[package]]
 name = "ark-compile"
-version = "0.3.0"
+version = "0.3.1"
 
 [[package]]
 name = "ark-db"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-win",
 ]
 
 [[package]]
 name = "ark-gui"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-win",
 ]
 
 [[package]]
 name = "ark-hotkey"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-win",
 ]
 
 [[package]]
 name = "ark-runtime"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-db",
  "ark-gui",
@@ -54,14 +54,14 @@ dependencies = [
 
 [[package]]
 name = "ark-script"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-hotkey",
 ]
 
 [[package]]
 name = "ark-ui"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ark-gui",
  "ark-win",
@@ -69,4 +69,4 @@ dependencies = [
 
 [[package]]
 name = "ark-win"
-version = "0.3.0"
+version = "0.3.1"

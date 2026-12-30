@@ -753,11 +753,12 @@ Txt(x, y, size, color, text, weight := 400) {
 
 PaintWeather() {
     ArkUI["weather"].GetPos(, , &w, &h)
+    base := Min(68, h - 62)     ; a low card: a smaller number, so it does not touch the sky line
     c := weather.code
     sky := (c <= 1) ? "Clear" : (c <= 3) ? "Partly cloudy" : (c <= 48) ? "Fog" : (c <= 67 or c >= 80 and c <= 82) ? "Rain" : (c <= 86) ? "Snow" : "Storm"
     ArkUI["weather"].Value := CardStart("weather") . "<defs><linearGradient id='w' x2='.170' y2='1'><stop offset='0' stop-color='#1c5fb8'/><stop offset='1' stop-color='#4a93d8'/></linearGradient></defs>"
-        . "<rect width='" . w . "' height='" . h . "' rx='22' fill='url(#w)'/>" . Txt(14, 26, 13, "#fff", CITY.name, 700) . Txt(12, 68, 40, "#fff", Round(weather.t) . "°")
-        . "<g transform='translate(" . w - 68 . " 34)'><circle cx='35' cy='16' r='12' fill='#ffd84f'/>"
+        . "<rect width='" . w . "' height='" . h . "' rx='22' fill='url(#w)'/>" . Txt(14, 26, 13, "#fff", CITY.name, 700) . Txt(12, base, Max(16, Min(40, base - 28)), "#fff", Round(weather.t) . "°")
+        . "<g transform='translate(" . w - 68 . " " . Min(34, base - 40) . ")'><circle cx='35' cy='16' r='12' fill='#ffd84f'/>"
         . (c > 1 ? "<path d='M12 42a10 10 0 0 1 1-20 13 13 0 0 1 24 1 9.500 9.500 0 0 1 2 19z' fill='#fff'/>" : "")
         . (c >= 51 ? "<path d='M17 49l2-5M27 49l2-5M37 49l2-5' stroke='#9fd4ff' stroke-width='3' stroke-linecap='round'/>" : "") . "</g>"
         . Txt(14, h - 47, 13, "#fff", sky) . Txt(14, h - 30, 13, "#fff", "High " . Round(weather.hi) . "°  low " . Round(weather.lo) . "°")
